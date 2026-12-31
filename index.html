@@ -1,75 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attache Shelf</title>
-<meta name="claude:search" content="A monthly media shelf where you pack albums, books, games and films into an attaché case grid, then lock it until the month ends. Track what you finish, check in daily and look back at past cases. An inventory-puzzle style media diet tracker.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attache Shelf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<header>
-  <h1>Attache Shelf</h1>
-  <nav aria-label="Screens">
-    <button id="tabCase" aria-pressed="true">The case</button>
-    <button id="tabArchive" aria-pressed="false">Archive</button>
-  </nav>
-</header>
-
-<main>
-  <p class="msg" id="storageWarn" role="alert" hidden>This browser isn't saving data, so your case will be lost when you close the page.</p>
-
-  <div id="viewCase">
-    <div class="status"><h2 id="monthTitle"></h2><p id="count"></p></div>
-    <div id="caseWrap">
-      <div class="case"><div class="handle" aria-hidden="true"></div><div class="grid" id="grid" aria-label="Attaché case, 8 by 5 slots"></div></div>
-      <div class="latches" aria-hidden="true"><span class="latch"></span><span class="latch"></span></div>
-    </div>
-
-    <section id="selected" class="panel" aria-live="polite"></section>
-
-    <section id="packing">
-      <h2>Pack something</h2>
-      <form id="addForm" autocomplete="off">
-        <div><label for="title">Title</label><input type="text" id="title" maxlength="80" placeholder="Artist and album, book, game or film"></div>
-        <div><label for="type">Type</label><select id="type"></select></div>
-        <div class="full"><label>Colour</label><div class="row" id="swatches"></div></div>
-        <div class="full row"><button type="submit">Add to case</button></div>
-      </form>
-      <p class="msg" id="msg" role="status"></p>
-      <div class="row"><button class="primary" id="lockBtn">Lock the case</button><p class="hint" id="lockHint"></p></div>
-    </section>
-
-    <section id="month" hidden>
-      <div class="panel" id="checkin">
-        <h2>Stayed on the shelf today?</h2>
-        <div class="row" style="margin-top:12px"><button id="yes">Yes</button><button id="no">Not today</button></div>
-        <p class="hint" id="checkinNote"></p>
-      </div>
-      <div id="over" class="panel" hidden>
-        <h2>The month is over</h2>
-        <p>Mark anything you still need to, then archive this case and pack the next one.</p>
-        <button class="primary" id="archiveBtn">Archive and pack a new case</button>
-      </div>
-    </section>
-  </div>
-
-  <div id="viewArchive" hidden></div>
-</main>
-<footer>Saved in this browser only. Another device or web address starts with its own case.</footer>
-
-<dialog id="confirm">
-  <h2>Lock the case?</h2>
-  <p id="confirmText"></p>
-  <div class="row"><button class="primary" id="confirmYes">Lock it</button><button id="confirmNo">Keep packing</button></div>
-</dialog>
-
-<script src="config.js"></script>
-<script src="state.js"></script>
-<script src="case.js"></script>
-<script src="screens.js"></script>
-<script src="app.js"></script>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
