@@ -93,7 +93,7 @@ footer{padding-top:40px;padding-bottom:28px;color:var(--bone-dim);font-size:.9re
 .face img.cover{z-index:1;object-fit:contain}
 .face .name{z-index:2}
 .combo{position:relative}
-.results{position:absolute;z-index:10;left:0;right:0;top:100%;max-height:380px;overflow-y:auto;scrollbar-color:#55565e transparent;list-style:none;padding:4px;margin:4px 0 0;
+.results{position:absolute;z-index:30;left:0;right:0;top:100%;max-height:min(380px,45dvh);-webkit-overflow-scrolling:touch;touch-action:pan-y;overflow-y:auto;scrollbar-color:#55565e transparent;list-style:none;padding:4px;margin:4px 0 0;
   background:var(--baize-deep);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 .results li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:4px;cursor:pointer;line-height:1.25;overflow-wrap:anywhere}
 .results li[role=option]:hover,.results li[aria-selected="true"]{background:var(--baize)}
@@ -199,3 +199,5 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--bra
 .results li{transition:transform .15s ease,background .15s ease}
 .results li[role=option]:hover{transform:translateX(4px)}
 .latch{transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .2s ease}
+
+@media(max-width:959px){.results li{padding:12px 10px;min-height:56px}}

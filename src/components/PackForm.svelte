@@ -77,15 +77,16 @@
     <div class="combo">
       <label for="title">Title</label>
       <input type="text" id="title" maxlength="80" bind:value={title} oninput={typed} onkeydown={keydown}
-        onblur={() => (open = false)} role="combobox" aria-expanded={listed} aria-controls="suggestions"
+        onfocus={e => setTimeout(() => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)}
+        onblur={() => setTimeout(() => (open = false), 150)} role="combobox" aria-expanded={listed} aria-controls="suggestions"
         aria-autocomplete="list" aria-activedescendant={listed && active >= 0 ? `option-${active}` : undefined}
         placeholder={{ music: 'Start typing an album or artist', books: 'Start typing a book title', games: 'Start typing a game title', films: 'Start typing a film title', tv: 'Start typing a show title' }[kind] ?? 'Type a title'}>
       {#if listed}
-        <!-- pointerdown is cancelled so the input keeps focus while a row is clicked -->
-        <ul class="results" id="suggestions" role="listbox" onpointerdown={e => e.preventDefault()}>
+        <!-- choose on pointerdown: on touch, cancelling pointerdown can swallow the click entirely -->
+        <ul class="results" id="suggestions" role="listbox">
           {#each results as r, i (r.id)}
             <!-- svelte-ignore a11y_click_events_have_key_events -->
-            <li id="option-{i}" role="option" aria-selected={active === i} onclick={() => choose(i)}>
+            <li id="option-{i}" role="option" aria-selected={active === i} onpointerdown={e => { e.preventDefault(); choose(i); }} onclick={() => choose(i)}>
               {#if r.cover}<img src={r.cover} alt="" loading="lazy" onerror={hideBroken}>{:else}<span class="blank"></span>{/if}
               <span>{r.title}{#if r.note}<small>{r.note}</small>{/if}</span>
             </li>
@@ -94,7 +95,7 @@
             <li class="note" role="presentation">{status === 'searching' ? 'Searching…' : status === 'none' ? 'No matches found.' : 'The search didn’t answer. Wait a few seconds and try again.'}</li>
           {/if}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <li id="option-{customRow}" role="option" aria-selected={active === customRow} onclick={() => choose(customRow)}>
+          <li id="option-{customRow}" role="option" aria-selected={active === customRow} onpointerdown={e => { e.preventDefault(); choose(customRow); }} onclick={() => choose(customRow)}>
             <span>Use “{title.trim()}” as a custom title</span>
           </li>
         </ul>
