@@ -76,27 +76,6 @@ console-only games may need a manual cover.
 [Svelte 5](https://svelte.dev) + [Vite](https://vite.dev), hosted free on
 GitHub Pages. The whole app is a static site — the "backend" is a URL and a PNG.
 
-## Run it locally
-
-```sh
-npm install
-npm run dev
-```
-
-## Publish
-
-Settings → Pages → Source: **GitHub Actions**. Every push to `main` then builds
-and deploys automatically.
-
-## Where things live
-
-- `src/lib/config.js` — grid size, item types, colours
-- `src/lib/case.js` — fitting and collision rules
-- `src/lib/state.svelte.js` — saved data and actions
-- `src/lib/covers.js` — cover art search
-- `src/lib/share.js` — case-in-a-link encoding and PNG import
-- `src/lib/exportPng.js` — the poster renderer
-- `src/components/` — one file per part of the screen
 
 ---
 
