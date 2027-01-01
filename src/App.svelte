@@ -121,7 +121,7 @@
       <h3>How it works</h3>
       <ul>
         <li><strong>Pack.</strong> Search albums, books, games, films and TV; covers come with them. Sizes are the constraint: a game takes 2×3, a film or album 2×2, a book 1×2. Forty slots, no more.</li>
-        <li><strong>Commit in public.</strong> Export the poster and share it. The challenge is honour-based: your friends saw your January, so January is what you live with.</li>
+        <li><strong>Commit in public.</strong> Export the poster and share it. The challenge is honour-based: your friends saw your month, so the month is what you live with.</li>
         <li><strong>Live with it.</strong> One case, one month. When you can't decide, the shelf already did.</li>
         <li><strong>Share.</strong> Export a poster — "Here is my attaché for this month" — or send a link with the whole case inside it. No accounts, no database: your case lives in your browser, and the poster carries a copy of it.</li>
       </ul>
