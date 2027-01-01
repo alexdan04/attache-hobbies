@@ -132,7 +132,7 @@
 <svelte:document onvisibilitychange={() => (now = Date.now())} />
 
 <header>
-  <h1>Attache Shelf</h1>
+  <h1>Attache Shelf <span class="tagline">the media consumption challenge</span></h1>
   <nav aria-label="Screens">
     <button onclick={() => (theme = theme === 'dark' ? 'light' : 'dark')} aria-label="Toggle light mode">{theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
     <button onclick={() => { location.hash = about ? 'case' : 'about'; }}>{about ? 'The case' : 'About'}</button>
