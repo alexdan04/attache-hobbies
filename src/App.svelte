@@ -69,12 +69,12 @@
     notice = 'Case imported. It is yours to pack from here.';
   }
 
-  async function exportPng() {
+  async function exportPng(format = 'poster') {
     exporting = true; notice = '';
     try {
       const label = monthName(now);
-      const blob = await renderCasePng({ items: app.items, monthLabel: label, theme, difficulty: app.difficulty });
-      const filename = `attache-${label.toLowerCase().replace(/\s+/g, '-')}.png`;
+      const blob = await renderCasePng({ items: app.items, monthLabel: label, theme, difficulty: app.difficulty, format });
+      const filename = `attache-${label.toLowerCase().replace(/\s+/g, '-')}${format === 'story' ? '-story' : ''}.png`;
       await shareOrDownload(blob, filename, `My attaché for ${label}`);
     } catch {
       notice = 'The PNG export failed in this browser. A screenshot of the case still works.';
@@ -89,6 +89,13 @@
   onstorage={e => e.key === KEY && reload()} />
 <svelte:document onvisibilitychange={() => (now = Date.now())} />
 
+{#if theme === 'dark'}
+  <div class="snow" aria-hidden="true">
+    {#each Array(42) as _, i}
+      <span style="left:{(i * 37) % 100}%;animation-duration:{9 + (i % 7) * 2.2}s;animation-delay:-{(i * 1.7) % 14}s;width:{2 + (i % 3)}px;height:{2 + (i % 3)}px"></span>
+    {/each}
+  </div>
+{/if}
 <header>
   <h1>Attache Shelf <span class="tagline">the media consumption challenge</span></h1>
   <nav aria-label="Screens">
@@ -164,7 +171,8 @@
     <ItemPanel {selected} onblocked={blocked} />
     <div class="row" style="margin-top:14px">
       {#if app.items.length}
-        <button onclick={exportPng} disabled={exporting}>{exporting ? 'Drawing your attaché…' : 'Export PNG'}</button>
+        <button onclick={() => exportPng('poster')} disabled={exporting}>{exporting ? 'Drawing your attaché…' : 'Export PNG'}</button>
+        <button onclick={() => exportPng('story')} disabled={exporting}>📱 Story 9:16</button>
         <button onclick={copyShareLink}>Share link</button>
       {/if}
       <button onclick={() => fileInput.click()}>Import PNG</button>

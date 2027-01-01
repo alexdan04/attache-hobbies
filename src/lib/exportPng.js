@@ -13,8 +13,8 @@ const PALETTES = {
 };
 let P = PALETTES.dark;
 
-const W = 1600, PAD = 72;
-const CASE_W = W - PAD * 2;
+let W = 1600, PAD = 72;
+let CASE_W = W - PAD * 2;
 let CELL = (CASE_W - 56) / 8;
 const HEADER_H = 300, FOOTER_H = 190;
 
@@ -188,12 +188,17 @@ async function embedCaseData(blob, payload) {
   }
 }
 
-export async function renderCasePng({ items, monthLabel, theme = 'dark', difficulty = 'normal' }) {
+export async function renderCasePng({ items, monthLabel, theme = 'dark', difficulty = 'normal', format = 'poster' }) {
   P = PALETTES[theme] ?? PALETTES.dark;
   const { cols, rows } = dims(difficulty);
+  const story = format === 'story';
+  W = story ? 1080 : 1600;
+  PAD = story ? 56 : 72;
+  CASE_W = W - PAD * 2;
   CELL = (CASE_W - 56) / cols;
   const GRID_H = CELL * rows;
-  const H = HEADER_H + GRID_H + 56 + FOOTER_H;
+  const H = story ? 1920 : HEADER_H + GRID_H + 56 + FOOTER_H;
+  const headerH = story ? Math.round((H - GRID_H - 56 - FOOTER_H) / 2) + 120 : HEADER_H;
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -206,18 +211,18 @@ export async function renderCasePng({ items, monthLabel, theme = 'dark', difficu
   ctx.fillStyle = P.bone;
   ctx.textBaseline = 'top';
   ctx.font = '700 84px "Barlow Semi Condensed", sans-serif';
-  ctx.fillText('Attache Shelf', PAD, 56);
+  ctx.fillText('Attache Shelf', PAD, headerH - 244);
   ctx.fillStyle = P.accent;
   ctx.font = '600 52px "Barlow Semi Condensed", sans-serif';
-  ctx.fillText(`Here is my attaché for ${monthLabel}`, PAD, 152);
+  ctx.fillText(`Here is my attaché for ${monthLabel}`, PAD, headerH - 148);
   ctx.fillStyle = P.dim;
   ctx.font = '400 34px Barlow, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(`${DIFFICULTIES[difficulty]?.label ?? 'Normal'} · ${items.length} packed`, W - PAD, 66);
+  ctx.fillText(`${DIFFICULTIES[difficulty]?.label ?? 'Normal'} · ${items.length} packed`, W - PAD, headerH - 234);
   ctx.textAlign = 'left';
 
   // Case shell + handle
-  const caseX = PAD, caseY = HEADER_H;
+  const caseX = PAD, caseY = headerH;
   ctx.strokeStyle = '#17171a';
   ctx.lineWidth = 16;
   roundRect(ctx, W / 2 - 150, caseY - 44, 300, 60, 28);
