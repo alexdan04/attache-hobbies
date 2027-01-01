@@ -14,7 +14,7 @@ function fresh() {
       item('The Hobbit', 'book', '#3f7a45', 2),
       item('Oblivion Remastered', 'game', '#b8621b', 3)
     ],
-    lock: null, checkins: {}, archive: [], brokenLock: null
+    lock: null, checkins: {}, brokenLock: null
   };
 }
 
@@ -63,8 +63,9 @@ export function lockCase() {
   app.checkins = {};
 }
 
-export function archiveCase() {
-  app.archive.unshift({ month: app.lock.at, items: app.items, checkins: app.checkins, brokenLock: app.brokenLock });
+// Month over: clear the case for the next pack. Past months live on as
+// exported posters and share links, not in the browser.
+export function finishCase() {
   app.items = [];
   app.lock = null;
   app.checkins = {};
@@ -73,7 +74,7 @@ export function archiveCase() {
 
 // Break-glass: unlocking is allowed, but the record does not lie about it.
 // The break is remembered for the rest of the month, through relocking,
-// onto the poster and into the archive.
+// and onto the poster and share link.
 export function breakLock() {
   if (!app.lock) return;
   app.brokenLock = { count: (app.brokenLock?.count ?? 0) + 1, lastAt: Date.now() };

@@ -6,11 +6,10 @@
   import ItemPanel from './components/ItemPanel.svelte';
   import PackForm from './components/PackForm.svelte';
   import Month from './components/Month.svelte';
-  import Archive from './components/Archive.svelte';
   import { renderCasePng, shareOrDownload } from './lib/exportPng.js';
   import { shareLink, decodeCase, caseFromPng } from './lib/share.js';
 
-  let view = $state(location.hash === '#archive' ? 'archive' : 'case');
+  let view = $state('case');
   let selected = $state(null), now = $state(Date.now()), saved = $state(true), notice = $state('');
   let dialog;
   let exporting = $state(false);
@@ -110,7 +109,7 @@
 </script>
 
 <svelte:window
-  onhashchange={() => { view = location.hash === '#archive' ? 'archive' : 'case'; loadShared(); }}
+  onhashchange={() => loadShared()}
   ondragover={e => e.preventDefault()}
   ondrop={e => { e.preventDefault(); importPngFile(e.dataTransfer.files?.[0]); }}
   onstorage={e => e.key === KEY && reload()} />
@@ -118,10 +117,6 @@
 
 <header>
   <h1>Attache Shelf</h1>
-  <nav aria-label="Screens">
-    <button aria-pressed={view === 'case'} onclick={() => go('case')}>The case</button>
-    <button aria-pressed={view === 'archive'} onclick={() => go('archive')}>Archive</button>
-  </nav>
 </header>
 
 <main>
@@ -141,8 +136,6 @@
       <button onclick={() => { shared = null; location.hash = 'case'; }}>Back to my case</button>
     </div>
    </div></div>
-  {:else if view === 'archive'}
-    <Archive />
   {:else}
    <div class="layout"><div class="stage">
     <div class="status">
@@ -209,7 +202,7 @@
 <dialog bind:this={breakDialog}>
   {#if breakStep === 1}
     <h2>Break the lock?</h2>
-    <p>The case opens and you can change anything. But the break is recorded: this month is marked "lock broken" on the poster, the share link and in the archive.</p>
+    <p>The case opens and you can change anything. But the break is recorded: this month is marked "lock broken" on the poster and the share link.</p>
     <div class="row"><button onclick={confirmBreak}>I understand</button><button autofocus onclick={() => { breakStep = 0; breakDialog.close(); }}>Keep it locked</button></div>
   {:else}
     <h2>Really break it?</h2>
@@ -220,6 +213,6 @@
 
 <dialog bind:this={importDialog}>
   <h2>Replace your case?</h2>
-  <p>This brings in {pendingImport?.items.length ?? 0} items{pendingImport?.month ? ` from ${pendingImport.month}` : ''} and replaces what is in your case now. Your archive stays as it is.</p>
+  <p>This brings in {pendingImport?.items.length ?? 0} items{pendingImport?.month ? ` from ${pendingImport.month}` : ''} and replaces what is in your case now.</p>
   <div class="row"><button class="primary" onclick={confirmImport}>Replace my case</button><button autofocus onclick={() => { pendingImport = null; importDialog.close(); }}>Keep mine</button></div>
 </dialog>

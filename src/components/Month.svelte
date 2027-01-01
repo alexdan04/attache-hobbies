@@ -1,6 +1,6 @@
 <script>
   import { dayKey } from '../lib/config.js';
-  import { app, archiveCase } from '../lib/state.svelte.js';
+  import { app, finishCase } from '../lib/state.svelte.js';
 
   let { now } = $props();
   const over = $derived(now >= app.lock.until);
@@ -13,8 +13,8 @@
   {#if over}
     <div class="panel">
       <h2>The month is over</h2>
-      <p>Mark anything you still need to, then archive this case and pack the next one.</p>
-      <button class="primary" onclick={archiveCase}>Archive and pack a new case</button>
+      <p>Mark anything you still need to, export the poster if you want to keep it, then pack the next case.</p>
+      <button class="primary" onclick={finishCase}>Pack a new case</button>
     </div>
   {:else}
     <div class="panel">
