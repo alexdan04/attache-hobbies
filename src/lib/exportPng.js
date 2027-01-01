@@ -187,7 +187,7 @@ async function embedCaseData(blob, payload) {
   }
 }
 
-export async function renderCasePng({ items, monthLabel, locked }) {
+export async function renderCasePng({ items, monthLabel, locked, broken = 0 }) {
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -209,6 +209,20 @@ export async function renderCasePng({ items, monthLabel, locked }) {
   ctx.font = '400 34px Barlow, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText(locked ? `${done} of ${items.length} finished` : `${items.length} packed`, W - PAD, 66);
+  if (broken) {
+    ctx.save();
+    ctx.translate(W - PAD - 190, 150);
+    ctx.rotate(-0.06);
+    ctx.strokeStyle = '#f0a08a';
+    ctx.lineWidth = 4;
+    roundRect(ctx, -190, -34, 380, 68, 10);
+    ctx.stroke();
+    ctx.fillStyle = '#f0a08a';
+    ctx.font = '700 40px "Barlow Semi Condensed", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(broken > 1 ? `LOCK BROKEN ×${broken}` : 'LOCK BROKEN', 0, -20);
+    ctx.restore();
+  }
   ctx.textAlign = 'left';
 
   // Case shell + handle
@@ -264,7 +278,7 @@ export async function renderCasePng({ items, monthLabel, locked }) {
 
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('PNG export failed');
-  return embedCaseData(blob, { month: monthLabel, items });
+  return embedCaseData(blob, { month: monthLabel, items, broken });
 }
 
 // Share sheet on phones, plain download everywhere else.

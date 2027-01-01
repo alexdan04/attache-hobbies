@@ -109,3 +109,13 @@ a.buttonlike:hover{border-color:var(--bone)}
 .ceremony h2{font-size:1.7rem;color:var(--brass)}
 .ceremony p{color:var(--bone-dim);margin:6px 0 14px}
 .ceremony .row{justify-content:center}
+
+/* ---------- breaking the lock ---------- */
+@keyframes case-strain{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-.15deg)}75%{transform:translateX(2px) rotate(.15deg)}}
+@keyframes latch-rattle{0%,100%{transform:translateY(-5px)}50%{transform:translateY(-8px)}}
+.breaking .case{animation:case-strain .12s linear infinite}
+.breaking .latch{animation:latch-rattle .12s linear infinite}
+.hold{position:relative;overflow:hidden}
+.hold .fill{position:absolute;inset:0;background:rgba(240,160,138,.35);transform-origin:left;pointer-events:none}
+.hold span{position:relative}
+.broken-note{color:var(--alarm)}

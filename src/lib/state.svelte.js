@@ -14,7 +14,7 @@ function fresh() {
       item('The Hobbit', 'book', '#3f7a45', 2),
       item('Oblivion Remastered', 'game', '#b8621b', 3)
     ],
-    lock: null, checkins: {}, archive: []
+    lock: null, checkins: {}, archive: [], brokenLock: null
   };
 }
 
@@ -64,10 +64,20 @@ export function lockCase() {
 }
 
 export function archiveCase() {
-  app.archive.unshift({ month: app.lock.at, items: app.items, checkins: app.checkins });
+  app.archive.unshift({ month: app.lock.at, items: app.items, checkins: app.checkins, brokenLock: app.brokenLock });
   app.items = [];
   app.lock = null;
   app.checkins = {};
+  app.brokenLock = null;
+}
+
+// Break-glass: unlocking is allowed, but the record does not lie about it.
+// The break is remembered for the rest of the month, through relocking,
+// onto the poster and into the archive.
+export function breakLock() {
+  if (!app.lock) return;
+  app.brokenLock = { count: (app.brokenLock?.count ?? 0) + 1, lastAt: Date.now() };
+  app.lock = null;
 }
 
 // Replace the current case with an imported/shared one. Fresh ids, no lock:
@@ -76,4 +86,5 @@ export function importCase(items) {
   app.items = items.map(item => ({ progress: 0, ...item, id: uid() }));
   app.lock = null;
   app.checkins = {};
+  app.brokenLock = null;
 }

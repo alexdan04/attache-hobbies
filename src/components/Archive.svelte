@@ -21,7 +21,7 @@
     {const marks = $derived(Object.values(s.checkins))}
     <article class="past">
       <h2>{monthName(s.month)}</h2>
-      <p class="hint">{done(s)} of {s.items.length} finished.{marks.length ? ` On the shelf ${marks.filter(Boolean).length} of ${marks.length} days logged.` : ''}</p>
+      <p class="hint">{done(s)} of {s.items.length} finished.{s.brokenLock ? ` Lock broken${s.brokenLock.count > 1 ? ` ×${s.brokenLock.count}` : ''}.` : ''}{marks.length ? ` On the shelf ${marks.filter(Boolean).length} of ${marks.length} days logged.` : ''}</p>
       <div class="case"><div class="grid mini">{#each s.items as item (item.id)}<Tile {item} tag="div" />{/each}</div></div>
       <ul>{#each s.items as item}<li>{item.title}: {['not started', 'started', 'finished'][item.progress]}</li>{/each}</ul>
     </article>

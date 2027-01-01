@@ -1,7 +1,7 @@
 <script>
   import { COLS, ROWS, KEY, monthName } from './lib/config.js';
   import { size } from './lib/case.js';
-  import { app, save, reload, lockCase, importCase } from './lib/state.svelte.js';
+  import { app, save, reload, lockCase, importCase, breakLock } from './lib/state.svelte.js';
   import Case from './components/Case.svelte';
   import ItemPanel from './components/ItemPanel.svelte';
   import PackForm from './components/PackForm.svelte';
@@ -18,6 +18,8 @@
   let pendingImport = $state(null); // payload waiting on replace confirmation
   let importDialog, fileInput;
   let ceremony = $state(false);
+  let holdProgress = $state(0), holdTimer = null, breakStep = $state(0);
+  let breakDialog;
 
   $effect(() => { saved = save(); });
   $effect(() => { const t = setInterval(() => (now = Date.now()), 15000); return () => clearInterval(t); });
@@ -41,7 +43,7 @@
     if (!match) { shared = null; return; }
     try {
       const payload = await decodeCase(match[1]);
-      shared = { month: payload.month ?? 'Shared case', items: payload.items.map((item, i) => ({ progress: 0, ...item, id: 'shared-' + i })) };
+      shared = { month: payload.month ?? 'Shared case', broken: payload.broken ?? 0, items: payload.items.map((item, i) => ({ progress: 0, ...item, id: 'shared-' + i })) };
       view = 'case';
     } catch { notice = 'That share link could not be read.'; }
   }
@@ -50,7 +52,7 @@
   async function copyShareLink() {
     notice = '';
     try {
-      const link = await shareLink(app.items, monthName(app.lock ? app.lock.at : now));
+      const link = await shareLink(app.items, monthName(app.lock ? app.lock.at : now), app.brokenLock?.count ?? 0);
       if (navigator.share) { await navigator.share({ title: 'My attaché', url: link }); }
       else { await navigator.clipboard.writeText(link); notice = 'Share link copied. Anyone opening it sees this case.'; }
     } catch (e) { if (e.name !== 'AbortError') notice = 'Could not create the share link in this browser.'; }
@@ -75,11 +77,30 @@
     notice = 'Case imported. It is yours to pack from here.';
   }
 
+  // Break-glass: hold for two seconds while the case strains, then confirm twice.
+  function holdStart() {
+    holdProgress = 0;
+    const started = Date.now();
+    holdTimer = setInterval(() => {
+      holdProgress = Math.min(1, (Date.now() - started) / 2000);
+      if (holdProgress >= 1) { holdEnd(); breakStep = 1; breakDialog.showModal(); }
+    }, 30);
+  }
+  function holdEnd() { clearInterval(holdTimer); holdTimer = null; holdProgress = 0; }
+  function confirmBreak() {
+    if (breakStep === 1) { breakStep = 2; return; }
+    breakLock();
+    ceremony = false;
+    breakStep = 0;
+    breakDialog.close();
+    notice = 'Lock broken. The case is open, and the record says so.';
+  }
+
   async function exportPng() {
     exporting = true; notice = '';
     try {
       const label = monthName(app.lock ? app.lock.at : now);
-      const blob = await renderCasePng({ items: app.items, monthLabel: label, locked: !!app.lock });
+      const blob = await renderCasePng({ items: app.items, monthLabel: label, locked: !!app.lock, broken: app.brokenLock?.count ?? 0 });
       const filename = `attache-${label.toLowerCase().replace(/\s+/g, '-')}.png`;
       await shareOrDownload(blob, filename, `My attaché for ${label}`);
     } catch {
@@ -109,7 +130,7 @@
   {#if shared}
     <div class="status">
       <h2>{shared.month}</h2>
-      <p>A shared case, {shared.items.length} items. Yours is untouched.</p>
+      <p>A shared case, {shared.items.length} items.{shared.broken ? ' Lock broken.' : ''} Yours is untouched.</p>
     </div>
     <Case items={shared.items} locked={true} bind:selected onblocked={blocked} />
     <p class="msg" role="status">{notice}</p>
@@ -124,10 +145,10 @@
       <h2>{monthName(app.lock ? app.lock.at : now)}</h2>
       <p>
         {#if app.lock}{now >= app.lock.until ? 'Month over' : `Locked, ${days} ${days === 1 ? 'day' : 'days'} left`}. {done} of {app.items.length} finished.
-        {:else}{used} of {COLS * ROWS} slots filled{/if}
+        {:else}{used} of {COLS * ROWS} slots filled{/if}{#if app.brokenLock} <span class="broken-note">Lock broken{app.brokenLock.count > 1 ? ` ×${app.brokenLock.count}` : ''}.</span>{/if}
       </p>
     </div>
-    <Case bind:selected onblocked={blocked} celebrate={ceremony} />
+    <Case bind:selected onblocked={blocked} celebrate={ceremony} breaking={holdProgress > 0} />
     <p class="msg" role="status">{notice}</p>
     {#if ceremony && app.lock}
       <section class="ceremony">
@@ -153,6 +174,13 @@
     </div>
     {#if app.lock}
       <Month {now} />
+      <div class="row" style="margin-top:14px">
+        <button class="hold" onpointerdown={holdStart} onpointerup={holdEnd} onpointerleave={holdEnd} oncontextmenu={e => e.preventDefault()}>
+          <span class="fill" style="transform:scaleX({holdProgress})"></span>
+          <span>{holdProgress > 0 ? 'Hold to break the lock…' : 'Break the lock (hold)'}</span>
+        </button>
+        <p class="hint">Real life happens. Breaking it is allowed, and marked.</p>
+      </div>
     {:else}
       <PackForm bind:selected />
       <div class="row">
@@ -167,9 +195,21 @@
 
 <dialog bind:this={dialog}>
   <h2>Lock the case?</h2>
-  <p>Your {app.items.length} items stay in the case until the end of {lastDay}. You can't add, remove, move or rotate anything, and there is no unlock button.</p>
+  <p>Your {app.items.length} items stay in the case until the end of {lastDay}. You can't add, remove, move or rotate anything. Breaking the lock later is possible, but it is marked honestly.</p>
   <!-- svelte-ignore a11y_autofocus -->
   <div class="row"><button class="primary" onclick={lock}>Lock it</button><button autofocus onclick={() => dialog.close()}>Keep packing</button></div>
+</dialog>
+
+<dialog bind:this={breakDialog}>
+  {#if breakStep === 1}
+    <h2>Break the lock?</h2>
+    <p>The case opens and you can change anything. But the break is recorded: this month is marked "lock broken" on the poster, the share link and in the archive.</p>
+    <div class="row"><button onclick={confirmBreak}>I understand</button><button autofocus onclick={() => { breakStep = 0; breakDialog.close(); }}>Keep it locked</button></div>
+  {:else}
+    <h2>Really break it?</h2>
+    <p>Nothing happens if the answer is no. The month is the shelf — unless real life says otherwise.</p>
+    <div class="row"><button class="primary" onclick={confirmBreak}>Break the lock</button><button autofocus onclick={() => { breakStep = 0; breakDialog.close(); }}>Keep it locked</button></div>
+  {/if}
 </dialog>
 
 <dialog bind:this={importDialog}>
