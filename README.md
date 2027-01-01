@@ -2,7 +2,7 @@
 
 ![Attache Shelf — One month. One case.](https://alexdan04.github.io/attache-hobbies/og-image.png)
 
-**One month. One case.**
+**One month. One case.** — *the media consumption challenge*
 
 Pack the albums, books, games, films and TV you will live with this month into a
 little attaché case. If it doesn't fit, it doesn't come. Then lock the case —
