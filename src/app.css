@@ -308,3 +308,6 @@ header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
 .segmented button{position:relative;z-index:1;flex:1;transition:color .25s ease}
 .segmented button.primary{background:transparent;color:var(--on-accent);font-weight:700}
 @media (prefers-reduced-motion: reduce){.segmented-thumb{transition:none}}
+
+/* Slimmer segmented control */
+.segmented button{padding:7px 10px;font-size:.92rem;white-space:nowrap}
