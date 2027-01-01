@@ -175,13 +175,12 @@
       </div>
     </div>
     <div class="setting-row">
-      <span class="group-label">Attaché skin</span>
+      <span class="group-label">Skin</span>
       <div class="skin-dots" role="group" aria-label="Case skin">
         {#each [['noir','Noir'],['leather','Merchant Leather'],['steel','Umbrella Steel'],['sticker','Sticker Bomb']] as [key, label]}
           <button class="skin-dot dot-{key}" class:active={skin === key} title={label} aria-label={label}
             aria-pressed={skin === key} onclick={() => (skin = key)}></button>
         {/each}
-        <span class="skin-name">{{ noir: 'Noir', leather: 'Leather', steel: 'Steel', sticker: 'Stickers' }[skin]}</span>
       </div>
     </div>
     <ItemPanel {selected} onblocked={blocked} />
