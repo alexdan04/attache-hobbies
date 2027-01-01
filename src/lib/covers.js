@@ -227,6 +227,10 @@ async function tv(text, signal) {
   const answers = await Promise.allSettled([cinemeta('series', text, signal), tvmaze(text, signal)]);
   signal.throwIfAborted();
   const found = answers.flatMap(a => a.value ?? []);
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const r of found) {
+    if (!r.cover) r.cover = apple.find(a => norm(a.title) === norm(r.title))?.cover ?? null;
+  }
   const results = merge(found, text);
   if (!results.length && answers.some(a => a.status === 'rejected')) throw new Error('Search incomplete');
   return results;
@@ -303,10 +307,20 @@ async function freeToGame(text, signal) {
     }));
 }
 
+// App Store artwork: covers mobile/console-era games Steam never had
+// (Minecraft and friends). Exact-title matches only, as a cover fallback.
+async function appleGames(text, signal) {
+  const params = new URLSearchParams({ term: text, entity: 'software', limit: '10' });
+  const data = await getJson(`https://itunes.apple.com/search?${params}`, signal);
+  return (data.results ?? [])
+    .filter(r => r.artworkUrl100)
+    .map(r => ({ title: r.trackName, cover: r.artworkUrl100.replace('100x100', '512x512') }));
+}
+
 async function games(text, signal) {
-  const answers = await Promise.allSettled([wikipediaGames(text, signal), wikidataGames(text, signal), freeToGame(text, signal)]);
+  const answers = await Promise.allSettled([wikipediaGames(text, signal), wikidataGames(text, signal), freeToGame(text, signal), appleGames(text, signal)]);
   signal.throwIfAborted();
-  const [wiki, data, free] = answers.map(a => a.value ?? []);
+  const [wiki, data, free, apple] = answers.map(a => a.value ?? []);
   const byId = new Map([...wiki, ...data].map(r => [r.id, r]));
   let found = [...free];
   try {
@@ -314,6 +328,10 @@ async function games(text, signal) {
   } catch {
     signal.throwIfAborted();
     found.push(...byId.values()); // titles without covers still beat no results
+  }
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const r of found) {
+    if (!r.cover) r.cover = apple.find(a => norm(a.title) === norm(r.title))?.cover ?? null;
   }
   const results = merge(found, text);
   if (!results.length && answers.some(a => a.status === 'rejected')) throw new Error('Search incomplete');
