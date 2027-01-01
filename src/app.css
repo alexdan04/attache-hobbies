@@ -283,3 +283,20 @@ header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
 .case.skin-sticker::after{content:"★ EST. 2027";position:absolute;bottom:-12px;right:26px;z-index:3;background:#e8e2d0;color:#222;padding:3px 10px;border-radius:4px;transform:rotate(3deg);font-weight:700;font-size:.8rem;box-shadow:0 4px 12px #0008}
 
 .group-label{margin:14px 0 6px;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--bone-dim)}
+
+/* Compact settings: segmented difficulty, skin dots */
+.setting-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.setting-row .group-label{margin:0;width:86px;flex:none}
+.segmented{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.segmented button{border:0;border-radius:0;padding:8px 13px;background:transparent}
+.segmented button.primary{background:var(--brass);color:var(--on-accent)}
+.skin-dots{display:flex;align-items:center;gap:9px}
+.skin-dot{width:27px;height:27px;border-radius:50%;padding:0;border:2px solid var(--line);cursor:pointer;transition:transform .18s ease,border-color .18s ease}
+.skin-dot:hover{transform:scale(1.14)}
+.skin-dot.active{border-color:var(--brass);box-shadow:0 0 0 2px var(--baize),0 0 0 4px var(--brass)}
+.dot-noir{background:#17181c}
+.dot-leather{background:linear-gradient(145deg,#6b4423,#3d2716);border-color:#c9a35c}
+.dot-steel{background:linear-gradient(145deg,#9aa0a6,#4a4d52)}
+.dot-sticker{background:#17181c;position:relative}
+.dot-sticker::after{content:"RC";position:absolute;top:2px;left:3px;background:#c1272d;color:#fff;font-size:8px;font-weight:700;padding:1px 3px;border-radius:3px;transform:rotate(-8deg)}
+.skin-name{color:var(--bone-dim);font-size:.92rem}

@@ -162,21 +162,27 @@
     <Case bind:selected onblocked={blocked} {skin} />
     <p class="msg" role="status">{notice}</p>
    </div><div class="side">
-    <p class="group-label">Difficulty</p>
-    <div class="row" role="group" aria-label="Difficulty">
-      {#each Object.entries(DIFFICULTIES) as [key, d]}
-        <button aria-pressed={app.difficulty === key} class={app.difficulty === key ? 'primary' : ''}
-          onclick={() => { const removed = setDifficulty(key); selected = null;
-            notice = removed.length ? `Switched to ${d.label}. Taken out (no room): ${removed.join(', ')}.` : `Switched to ${d.label} — ${d.cols}×${d.rows}, ${d.cols * d.rows} slots.`; }}>
-          {d.label} {d.cols}×{d.rows}
-        </button>
-      {/each}
+    <div class="setting-row">
+      <span class="group-label">Difficulty</span>
+      <div class="segmented" role="group" aria-label="Difficulty">
+        {#each Object.entries(DIFFICULTIES) as [key, d]}
+          <button aria-pressed={app.difficulty === key} class={app.difficulty === key ? 'primary' : ''}
+            onclick={() => { const removed = setDifficulty(key); selected = null;
+              notice = removed.length ? `Switched to ${d.label}. Taken out (no room): ${removed.join(', ')}.` : `Switched to ${d.label} — ${d.cols}×${d.rows}, ${d.cols * d.rows} slots.`; }}>
+            {d.label} {d.cols}×{d.rows}
+          </button>
+        {/each}
+      </div>
     </div>
-    <p class="group-label">Attaché skin</p>
-    <div class="row" role="group" aria-label="Case skin">
-      {#each [['noir','Noir'],['leather','🧳 Leather'],['steel','🔩 Steel'],['sticker','🏷️ Stickers']] as [key, label]}
-        <button aria-pressed={skin === key} class={skin === key ? 'primary' : ''} onclick={() => (skin = key)}>{label}</button>
-      {/each}
+    <div class="setting-row">
+      <span class="group-label">Attaché skin</span>
+      <div class="skin-dots" role="group" aria-label="Case skin">
+        {#each [['noir','Noir'],['leather','Merchant Leather'],['steel','Umbrella Steel'],['sticker','Sticker Bomb']] as [key, label]}
+          <button class="skin-dot dot-{key}" class:active={skin === key} title={label} aria-label={label}
+            aria-pressed={skin === key} onclick={() => (skin = key)}></button>
+        {/each}
+        <span class="skin-name">{{ noir: 'Noir', leather: 'Leather', steel: 'Steel', sticker: 'Stickers' }[skin]}</span>
+      </div>
     </div>
     <ItemPanel {selected} onblocked={blocked} />
     <div class="row" style="margin-top:14px">
