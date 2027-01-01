@@ -281,3 +281,5 @@ header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
 .case.skin-sticker{background:#17181c;border:3px solid #333;overflow:visible}
 .case.skin-sticker::before{content:"RACCOON CITY";position:absolute;top:-12px;left:22px;z-index:3;background:#c1272d;color:#fff;padding:3px 10px;border-radius:4px;transform:rotate(-5deg);font-weight:700;font-size:.8rem;letter-spacing:.05em;box-shadow:0 4px 12px #0008}
 .case.skin-sticker::after{content:"★ EST. 2027";position:absolute;bottom:-12px;right:26px;z-index:3;background:#e8e2d0;color:#222;padding:3px 10px;border-radius:4px;transform:rotate(3deg);font-weight:700;font-size:.8rem;box-shadow:0 4px 12px #0008}
+
+.group-label{margin:14px 0 6px;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--bone-dim)}

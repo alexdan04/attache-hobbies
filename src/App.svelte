@@ -162,6 +162,7 @@
     <Case bind:selected onblocked={blocked} {skin} />
     <p class="msg" role="status">{notice}</p>
    </div><div class="side">
+    <p class="group-label">Difficulty</p>
     <div class="row" role="group" aria-label="Difficulty">
       {#each Object.entries(DIFFICULTIES) as [key, d]}
         <button aria-pressed={app.difficulty === key} class={app.difficulty === key ? 'primary' : ''}
@@ -171,7 +172,8 @@
         </button>
       {/each}
     </div>
-    <div class="row" role="group" aria-label="Case skin" style="margin-top:8px">
+    <p class="group-label">Attaché skin</p>
+    <div class="row" role="group" aria-label="Case skin">
       {#each [['noir','Noir'],['leather','🧳 Leather'],['steel','🔩 Steel'],['sticker','🏷️ Stickers']] as [key, label]}
         <button aria-pressed={skin === key} class={skin === key ? 'primary' : ''} onclick={() => (skin = key)}>{label}</button>
       {/each}
