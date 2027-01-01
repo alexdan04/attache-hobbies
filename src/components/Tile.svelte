@@ -15,7 +15,7 @@
   style={position(item)} title="{item.title} ({TYPES[item.type].label})"
   aria-label="{item.title}, {TYPES[item.type].label}{item.progress === 2 ? ', finished' : ''}" {...events}>
   <span class="face" style="--c:{item.colour}">
-    {#if src && !broken}<img src={src} alt="" draggable="false" onerror={onError}>{/if}
+    {#if src && !broken}<img class="backdrop" src={src} alt="" draggable="false" aria-hidden="true"><img class="cover" src={src} alt="" draggable="false" onerror={onError}>{/if}
     <span class="name">{item.title}</span>
   </span>
   {#if item.progress === 2}<span class="tick">✓</span>{/if}

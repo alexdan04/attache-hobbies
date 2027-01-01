@@ -62,6 +62,17 @@ function drawCover(ctx, img, x, y, w, h) {
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
+// Whole cover, framed like the site: blurred backdrop, cover uncropped inside.
+function drawFramed(ctx, img, x, y, w, h) {
+  ctx.save();
+  ctx.filter = 'blur(24px) brightness(0.55) saturate(1.2)';
+  drawCover(ctx, img, x - w * 0.12, y - h * 0.12, w * 1.24, h * 1.24);
+  ctx.restore();
+  const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
 function wrapTitle(ctx, title, maxWidth, maxLines) {
   const words = title.split(/\s+/);
   const lines = [];
@@ -91,7 +102,7 @@ function drawTile(ctx, item, img, gx, gy) {
   ctx.fillRect(x, y, tw, th);
   if (img) {
     if (item.progress === 2) ctx.filter = 'saturate(0.45) brightness(0.8)';
-    drawCover(ctx, img, x, y, tw, th);
+    drawFramed(ctx, img, x, y, tw, th);
     ctx.filter = 'none';
   } else if (item.type === 'album') {
     // A nod to the vinyl circle on the colour tile.
