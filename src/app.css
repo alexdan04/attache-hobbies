@@ -141,7 +141,7 @@ a.buttonlike:hover{border-color:var(--bone)}
   .layout{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:28px;align-items:start}
   .stage{min-width:0}
   .stage .status{margin-top:14px}
-  .stage .case{margin-top:30px}
+  .stage .case{margin-top:42px}
   .side{min-height:0;padding:14px 4px 20px 0}
   .side section{margin-top:18px}
   .side section:first-child{margin-top:0}
@@ -155,7 +155,7 @@ a.buttonlike:hover{border-color:var(--bone)}
 @media(max-width:959px){
   header{padding-top:14px}
   .status{margin-top:14px}
-  .case{margin-top:28px}
+  .case{margin-top:40px}
   section{margin-top:22px}
   footer{padding-top:24px}
 }
