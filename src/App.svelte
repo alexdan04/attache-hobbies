@@ -1,7 +1,7 @@
 <script>
   import { KEY, monthName, DIFFICULTIES, dims } from './lib/config.js';
   import { size } from './lib/case.js';
-  import { app, save, reload, importCase, setDifficulty } from './lib/state.svelte.js';
+  import { app, save, reload, importCase, setDifficulty, clearCase } from './lib/state.svelte.js';
   import Case from './components/Case.svelte';
   import ItemPanel from './components/ItemPanel.svelte';
   import AddMenu from './components/AddMenu.svelte';
@@ -173,6 +173,7 @@
       {#if app.items.length}
         <button onclick={() => exportPng('poster')} disabled={exporting}>{exporting ? 'Drawing your attaché…' : 'Export PNG'}</button>
         <button onclick={() => exportPng('story')} disabled={exporting}>📱 Story 9:16</button>
+        <button class="danger" onclick={() => { if (confirm(`Clear the briefcase? All ${app.items.length} items will be removed. This cannot be undone.`)) { clearCase(); selected = null; notice = 'Briefcase cleared. A fresh month awaits.'; } }}>Clear briefcase</button>
         <button onclick={copyShareLink}>Share link</button>
       {/if}
       <button onclick={() => fileInput.click()}>Import PNG</button>

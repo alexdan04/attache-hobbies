@@ -39,6 +39,11 @@ export function remove(id) {
 }
 
 // Turns an item, sliding it to the nearest free position if it no longer fits where it was.
+export function clearCase() {
+  app.items = [];
+  save();
+}
+
 export function rotate(id) {
   const item = app.items.find(i => i.id === id);
   if (!item || !canRotate(item)) return true;
