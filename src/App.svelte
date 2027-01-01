@@ -17,6 +17,8 @@
   let pendingImport = $state(null); // payload waiting on replace confirmation
   let importDialog, fileInput;
   let ceremony = $state(false);
+  let theme = $state(localStorage.getItem('attacheTheme') ?? 'dark');
+  $effect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('attacheTheme', theme); });
   let welcome = $state(!location.hash.startsWith('#shared=') && location.hash !== '#about');
   let about = $state(location.hash === '#about');
   let holdProgress = $state(0), holdTimer = null, breakStep = $state(0);
@@ -120,6 +122,7 @@
 <header>
   <h1>Attache Shelf</h1>
   <nav aria-label="Screens">
+    <button onclick={() => (theme = theme === 'dark' ? 'light' : 'dark')} aria-label="Toggle light mode">{theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
     <button onclick={() => { location.hash = about ? 'case' : 'about'; }}>{about ? 'The case' : 'About'}</button>
   </nav>
 </header>
