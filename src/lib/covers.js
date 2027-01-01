@@ -84,6 +84,30 @@ async function itunes(text, signal) {
   }
 }
 
+// Deezer via JSONP as a third opinion: keyless, and a different network path
+// when Apple or MusicBrainz will not answer a particular phone.
+function deezer(text, signal) {
+  return new Promise((resolve, reject) => {
+    const name = 'attacheDeezer' + Math.random().toString(36).slice(2);
+    const script = document.createElement('script');
+    const cleanup = () => { delete window[name]; script.remove(); };
+    window[name] = data => {
+      cleanup();
+      resolve((data.data ?? []).map(r => ({
+        id: 'deezer-' + r.id,
+        title: `${r.artist?.name ?? ''}: ${r.title}`,
+        note: '',
+        artist: r.artist?.name ?? '',
+        cover: r.cover_medium ?? r.cover ?? null
+      })));
+    };
+    script.onerror = () => { cleanup(); reject(new Error('Deezer failed')); };
+    signal.addEventListener('abort', () => { cleanup(); reject(signal.reason); }, { once: true });
+    script.src = `https://api.deezer.com/search/album?q=${encodeURIComponent(words(text).join(' '))}&limit=50&output=jsonp&callback=${name}`;
+    document.head.append(script);
+  });
+}
+
 // Every album by one artist. The album search alone can leave some out.
 async function discography(artistId, signal) {
   return fromApple(await getJson(`https://itunes.apple.com/lookup?id=${artistId}&entity=album&limit=200`, signal));
@@ -117,7 +141,7 @@ function rank(found, text) {
 
 // Ask both at once, so one being busy or missing an album doesn't hide it.
 async function music(text, signal) {
-  const answers = await Promise.allSettled([itunes(text, signal), musicBrainz(text, signal)]);
+  const answers = await Promise.allSettled([itunes(text, signal), musicBrainz(text, signal), deezer(text, signal)]);
   signal.throwIfAborted();
   const found = answers.flatMap(a => a.value ?? []);
   let complete = answers.every(a => a.status === 'fulfilled');
@@ -136,9 +160,9 @@ async function music(text, signal) {
   if (!results.length && !complete) {
     // Mobile networks drop requests; one patient retry before giving up.
     await wait(1200, signal);
-    const retry = await Promise.allSettled([itunes(text, signal)]);
+    const retry = await Promise.allSettled([itunes(text, signal), deezer(text, signal)]);
     results = rank(retry.flatMap(a => a.value ?? []), parts?.artist ?? text);
-    if (retry[0].status === 'fulfilled') complete = true;
+    if (retry.some(a => a.status === 'fulfilled')) complete = true;
   }
   // "nothing found" is only trustworthy if every service answered
   if (!results.length && !complete) throw new Error('Search incomplete');
