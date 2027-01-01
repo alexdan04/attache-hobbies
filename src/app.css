@@ -150,3 +150,18 @@ a.buttonlike:hover{border-color:var(--bone)}
   section{margin-top:22px}
   footer{padding-top:24px}
 }
+
+/* ---------- welcome + about ---------- */
+.welcome{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(10,24,20,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.welcome-card{max-width:520px;background:var(--baize-deep);border:1px solid var(--brass);border-radius:14px;padding:34px 36px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:case-thud .45s ease-out}
+.welcome-kicker{color:var(--brass);font-weight:700;letter-spacing:.04em;margin:0 0 8px}
+.welcome-card h2{font-size:2.1rem;margin:0 0 12px}
+.welcome-card p{color:var(--bone-dim);line-height:1.55}
+.welcome-card .row{justify-content:center;margin-top:22px}
+.about{max-width:680px;margin:28px auto;line-height:1.65}
+.about h2{font-size:2rem}
+.about h3{margin-top:28px}
+.about li{margin:10px 0;color:var(--bone-dim)}
+.about p{color:var(--bone-dim)}
+.about strong{color:var(--bone)}
+@media(min-width:960px){.about{overflow-y:auto;min-height:0}}

@@ -17,6 +17,8 @@
   let pendingImport = $state(null); // payload waiting on replace confirmation
   let importDialog, fileInput;
   let ceremony = $state(false);
+  let welcome = $state(!location.hash.startsWith('#shared=') && location.hash !== '#about');
+  let about = $state(location.hash === '#about');
   let holdProgress = $state(0), holdTimer = null, breakStep = $state(0);
   let breakDialog;
 
@@ -109,7 +111,7 @@
 </script>
 
 <svelte:window
-  onhashchange={() => loadShared()}
+  onhashchange={() => { about = location.hash === '#about'; loadShared(); }}
   ondragover={e => e.preventDefault()}
   ondrop={e => { e.preventDefault(); importPngFile(e.dataTransfer.files?.[0]); }}
   onstorage={e => e.key === KEY && reload()} />
@@ -117,12 +119,44 @@
 
 <header>
   <h1>Attache Shelf</h1>
+  <nav aria-label="Screens">
+    <button onclick={() => { location.hash = about ? 'case' : 'about'; }}>{about ? 'The case' : 'About'}</button>
+  </nav>
 </header>
+
+{#if welcome && !about}
+  <div class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <p class="welcome-kicker">🧳 One month. One case.</p>
+      <h2 id="welcome-title">Welcome to Attache Shelf</h2>
+      <p>Pack the albums, books, games, films and TV you will live with this month into a little attaché case. If it doesn't fit, it doesn't come. Then lock the case — and let the shelf decide.</p>
+      <div class="row">
+        <button class="primary" onclick={() => (welcome = false)}>Open the case</button>
+        <button onclick={() => { welcome = false; location.hash = 'about'; }}>Read more</button>
+      </div>
+    </div>
+  </div>
+{/if}
 
 <main>
   {#if !saved}<p class="msg" role="alert">This browser isn't saving data, so your case will be lost when you close the page.</p>{/if}
 
-  {#if shared}
+  {#if about}
+    <article class="about">
+      <h2>Why an attaché case?</h2>
+      <p>Attache Shelf was inspired by Cary The Snail's experiment: consuming only the physical media that fits on one small shelf for a month. No endless catalogue, no algorithmic next thing — just a shelf, chosen on purpose.</p>
+      <p>Streaming made everything available and nothing chosen. This is the opposite: a small case that forces the question <em>what do I actually want this month?</em> — and makes the answer visible.</p>
+      <h3>How it works</h3>
+      <ul>
+        <li><strong>Pack.</strong> Search albums, books, games, films and TV; covers come with them. Sizes are the constraint: a game takes 2×3, a film or album 2×2, a book 1×2. Forty slots, no more.</li>
+        <li><strong>Lock.</strong> Snap the latches and the case freezes until the month ends. Breaking the lock is possible — real life happens — but it is marked honestly on your poster and share link.</li>
+        <li><strong>Live with it.</strong> Mark things started and finished, check in each day, and let the shelf decide what tonight is.</li>
+        <li><strong>Share.</strong> Export a poster — "Here is my attaché for this month" — or send a link with the whole case inside it. No accounts, no database: your case lives in your browser, and the poster carries a copy of it.</li>
+      </ul>
+      <p>Constraint creates intention. Pack less, enjoy it more.</p>
+      <div class="row"><button class="primary" onclick={() => (location.hash = 'case')}>Open the case</button></div>
+    </article>
+  {:else if shared}
    <div class="layout"><div class="stage">
     <div class="status">
       <h2>{shared.month}</h2>
