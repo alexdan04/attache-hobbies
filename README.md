@@ -5,7 +5,7 @@
 **One month. One case.** — *the media consumption challenge*
 
 Pack the albums, books, games, films and TV you will live with this month into a
-little attaché case. If it doesn't fit, it doesn't come. Then lock the case —
+little attaché case. If it doesn't fit, it doesn't come. Then export it, share it —
 and let the shelf decide.
 
 ### ▶ [Open Attache Shelf](https://alexdan04.github.io/attache-hobbies/)
@@ -32,10 +32,8 @@ algorithmic next thing. Just a shelf, chosen on purpose.
    them. Sizes are the constraint: a game takes 2×3 slots, a film, album or TV
    season 2×2, a book 1×2. Forty slots in the case, no more. Drag to arrange,
    rotate to fit.
-2. **Lock.** Snap the brass latches and the case freezes until the month ends.
-   Breaking the lock is possible — real life happens — but you hold the button
-   while the case strains, confirm twice, and the break is marked honestly on
-   your poster and share link.
+2. **Commit in public.** Export the poster and share it. The challenge is
+   honour-based: your friends saw your month, so the month is what you live with.
 3. **Live with it.** Mark things started and finished, check in each day, and
    let the shelf decide what tonight is.
 4. **Share.** Export a poster — *"Here is my attaché for this month"* — or send
@@ -50,8 +48,7 @@ algorithmic next thing. Just a shelf, chosen on purpose.
 - 🖼️ **Whole covers, never cropped**, framed on a blurred backdrop of themselves
 - ✋ **Manual covers** when search can't find one: upload, paste a link,
   Ctrl+V a copied image, or jump to a Google Images search
-- 🔒 **The lock ritual**: latch snap, case thud, poster offered at the moment
-- 🔓 **Break-glass unlock** with a hold-to-break animation and an honest record
+- 🎲 **What tonight?** — the shelf picks an unfinished item for you
 - 🔗 **Shareable links** — the case travels inside the URL, no database
 - 📸 **PNG poster export** with the case embedded in the image; import by
   dropping the picture back onto the page
