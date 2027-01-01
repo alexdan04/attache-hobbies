@@ -4,11 +4,6 @@
 // found via Wikipedia/Wikidata (which knows each game's Steam id, and Steam's cover
 // URLs are predictable) plus the FreeToGame catalogue for free-to-play titles.
 
-// Path A: IGDB + TMDB through our Cloudflare Worker proxy (worker/index.js).
-// Empty until the worker is deployed; keyless sources cover until then,
-// and remain the fallback if the proxy ever fails.
-export const API_BASE = '';
-
 const cache = new Map();
 let nextMusicSlot = 0; // MusicBrainz asks for at most one request per second
 
@@ -353,27 +348,7 @@ async function games(text, signal) {
   return results;
 }
 
-async function viaProxy(path, text, signal) {
-  const data = await getJson(`${API_BASE}/${path}?q=${encodeURIComponent(text)}`, signal);
-  if (!Array.isArray(data) || !data.length) throw new Error('proxy empty');
-  return data;
-}
-
-async function books(text, signal) {
-  const answers = await Promise.allSettled([openLibraryBooks(text, signal), googleBooks(text, signal)]);
-  signal.throwIfAborted();
-  const [ol, gb] = answers.map(a => a.value ?? []);
-  const results = merge([...ol, ...gb], text);
-  if (!results.length && answers.some(a => a.status === 'rejected')) throw new Error('Search incomplete');
-  return results;
-}
-
-const SEARCH = {
-  music, books,
-  games: async (text, signal) => API_BASE ? viaProxy('games', text, signal).catch(e => { signal.throwIfAborted(); return games(text, signal); }) : games(text, signal),
-  films: async (text, signal) => API_BASE ? viaProxy('movies', text, signal).catch(e => { signal.throwIfAborted(); return films(text, signal); }) : films(text, signal),
-  tv: async (text, signal) => API_BASE ? viaProxy('tv', text, signal).catch(e => { signal.throwIfAborted(); return tv(text, signal); }) : tv(text, signal)
-};
+const SEARCH = { music, books, games, films, tv };
 
 export async function suggest(kind, text, signal) {
   if (!words(text).length) return [];
