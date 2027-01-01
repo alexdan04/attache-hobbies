@@ -70,6 +70,12 @@
   <div class="case">
     <div class="handle" aria-hidden="true"></div>
     <div class="grid" bind:this={grid} aria-label="Attaché case, {cols} by {rows} slots" onclick={e => { if (e.target === e.currentTarget) selected = null; }}>
+      {#if shown.length === 0 && !isLocked}
+        <div class="empty-hint" aria-hidden="true">
+          <p>Your month starts here.</p>
+          <p class="empty-sub">Tap <strong>+ Add to your case</strong> and pack what you'll live with.</p>
+        </div>
+      {/if}
       {#each shown as item (item.id)}
         <Tile {item} selected={item.id === selected} data-id={item.id}
           onpointerdown={e => pointerdown(e, item)}

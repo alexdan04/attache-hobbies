@@ -248,3 +248,9 @@ header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
 .poster:nth-child(8){animation-delay:.21s}.poster:nth-child(n+9){animation-delay:.24s}
 @keyframes poster-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gallery,.gallery-card,.poster{animation:none}}
+
+/* Empty case invitation */
+.empty-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:20px;animation:panel-in .5s ease both}
+.empty-hint p{margin:0;font-family:"Barlow Semi Condensed",sans-serif;font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:600;color:var(--bone);opacity:.85}
+.empty-hint .empty-sub{font-family:Barlow,sans-serif;font-size:clamp(.9rem,2vw,1.05rem);font-weight:400;color:var(--bone-dim);margin-top:8px}
+.grid{position:relative}
