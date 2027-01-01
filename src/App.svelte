@@ -7,10 +7,12 @@
   import PackForm from './components/PackForm.svelte';
   import Month from './components/Month.svelte';
   import Archive from './components/Archive.svelte';
+  import { renderCasePng, shareOrDownload } from './lib/exportPng.js';
 
   let view = $state(location.hash === '#archive' ? 'archive' : 'case');
   let selected = $state(null), now = $state(Date.now()), saved = $state(true), notice = $state('');
   let dialog;
+  let exporting = $state(false);
 
   $effect(() => { saved = save(); });
   $effect(() => { const t = setInterval(() => (now = Date.now()), 15000); return () => clearInterval(t); });
@@ -26,6 +28,18 @@
   const blocked = isBlocked => (notice = isBlocked ? 'No room to turn that. Make a gap first.' : '');
   const go = v => { view = v; location.hash = v; };
   function lock() { lockCase(); now = Date.now(); selected = null; dialog.close(); }
+
+  async function exportPng() {
+    exporting = true; notice = '';
+    try {
+      const label = monthName(app.lock ? app.lock.at : now);
+      const blob = await renderCasePng({ items: app.items, monthLabel: label, locked: !!app.lock });
+      const filename = `attache-${label.toLowerCase().replace(/\s+/g, '-')}.png`;
+      await shareOrDownload(blob, filename, `My attaché for ${label}`);
+    } catch {
+      notice = 'The PNG export failed in this browser. A screenshot of the case still works.';
+    } finally { exporting = false; }
+  }
 </script>
 
 <svelte:window
@@ -57,6 +71,12 @@
     <Case bind:selected onblocked={blocked} />
     <p class="msg" role="status">{notice}</p>
     <ItemPanel {selected} onblocked={blocked} />
+    {#if app.items.length}
+      <div class="row" style="margin-top:14px">
+        <button onclick={exportPng} disabled={exporting}>{exporting ? 'Drawing your attaché…' : 'Export PNG'}</button>
+        <p class="hint">Here is your attaché for this month, as a picture to share.</p>
+      </div>
+    {/if}
     {#if app.lock}
       <Month {now} />
     {:else}
