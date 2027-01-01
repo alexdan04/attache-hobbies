@@ -94,7 +94,7 @@ footer{padding-top:40px;padding-bottom:28px;color:var(--bone-dim);font-size:.9re
 .face .name{z-index:2}
 .combo{position:relative}
 .results{position:absolute;z-index:10;left:0;right:0;top:100%;max-height:380px;overflow-y:auto;scrollbar-color:#55565e transparent;list-style:none;padding:4px;margin:4px 0 0;
-  background:var(--foam);border:1px solid rgba(238,232,216,.3);border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+  background:var(--baize-deep);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 .results li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:4px;cursor:pointer;line-height:1.25;overflow-wrap:anywhere}
 .results li[role=option]:hover,.results li[aria-selected="true"]{background:var(--baize)}
 .results li.note{cursor:default;color:var(--bone-dim)}
@@ -179,3 +179,23 @@ a.buttonlike:hover{border-color:var(--bone)}
 body{transition:background .3s,color .3s}
 h1{letter-spacing:.02em;text-transform:uppercase}
 .welcome-kicker{color:var(--brass)}
+
+/* ---------- hover life ---------- */
+button{transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;position:relative}
+button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--brass);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+button:active:not(:disabled){transform:translateY(0) scale(.98);box-shadow:none}
+button.primary:hover:not(:disabled){box-shadow:0 8px 22px color-mix(in srgb,var(--brass) 45%,transparent)}
+a{color:inherit;text-decoration:none;background-image:linear-gradient(var(--brass),var(--brass));background-size:0% 2px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .25s ease,color .2s ease}
+a:hover{background-size:100% 2px;color:var(--brass)}
+.item{transition:transform .18s ease}
+.item:hover{z-index:4}
+.item:hover .face{box-shadow:0 0 0 2px var(--brass),0 10px 20px rgba(0,0,0,.55)}
+.face{transition:box-shadow .18s ease,filter .18s ease}
+.sw{transition:transform .15s ease,border-color .15s ease}
+.sw:hover{transform:scale(1.18)}
+input[type=text],input[type=url],select{transition:border-color .18s ease,box-shadow .18s ease}
+input[type=text]:hover,input[type=url]:hover,select:hover{border-color:var(--brass)}
+input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--brass);box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 30%,transparent);outline:none}
+.results li{transition:transform .15s ease,background .15s ease}
+.results li[role=option]:hover{transform:translateX(4px)}
+.latch{transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .2s ease}
