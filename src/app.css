@@ -251,8 +251,8 @@ header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
 
 /* Empty case invitation */
 .empty-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:20px;animation:panel-in .5s ease both}
-.empty-hint p{margin:0;font-family:"Barlow Semi Condensed",sans-serif;font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:600;color:var(--bone);opacity:.85}
-.empty-hint .empty-sub{font-family:Barlow,sans-serif;font-size:clamp(.9rem,2vw,1.05rem);font-weight:400;color:var(--bone-dim);margin-top:8px}
+.empty-hint p{margin:0;font-family:"Barlow Semi Condensed",sans-serif;font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:600;color:#eef0ee;opacity:.92;text-shadow:0 2px 10px #0009}
+.empty-hint .empty-sub{font-family:Barlow,sans-serif;font-size:clamp(.9rem,2vw,1.05rem);font-weight:400;color:#c3cbce;margin-top:8px;text-shadow:0 1px 8px #0009}
 .grid{position:relative}
 
 /* Duplicate guard */
