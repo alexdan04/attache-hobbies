@@ -128,19 +128,23 @@
   {#if !saved}<p class="msg" role="alert">This browser isn't saving data, so your case will be lost when you close the page.</p>{/if}
 
   {#if shared}
+   <div class="layout"><div class="stage">
     <div class="status">
       <h2>{shared.month}</h2>
       <p>A shared case, {shared.items.length} items.{shared.broken ? ' Lock broken.' : ''} Yours is untouched.</p>
     </div>
     <Case items={shared.items} locked={true} bind:selected onblocked={blocked} />
     <p class="msg" role="status">{notice}</p>
+   </div><div class="side">
     <div class="row" style="margin-top:14px">
       <button class="primary" onclick={() => { pendingImport = shared; importDialog.showModal(); }}>Make it mine</button>
       <button onclick={() => { shared = null; location.hash = 'case'; }}>Back to my case</button>
     </div>
+   </div></div>
   {:else if view === 'archive'}
     <Archive />
   {:else}
+   <div class="layout"><div class="stage">
     <div class="status">
       <h2>{monthName(app.lock ? app.lock.at : now)}</h2>
       <p>
@@ -161,6 +165,7 @@
         </div>
       </section>
     {/if}
+   </div><div class="side">
     <ItemPanel {selected} onblocked={blocked} />
     <div class="row" style="margin-top:14px">
       {#if app.items.length}
@@ -188,6 +193,7 @@
         <p class="hint">{app.items.length ? `Freezes these ${app.items.length} until the month ends.` : 'Add something before you lock.'}</p>
       </div>
     {/if}
+   </div></div>
   {/if}
 </main>
 
