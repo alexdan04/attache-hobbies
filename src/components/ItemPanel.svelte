@@ -10,14 +10,11 @@
 
 <section class="panel" aria-live="polite">
   {#if !item}
-    <p class="hint" style="margin:0">Drag to rearrange. Tap something to mark progress, rotate it or take it out. Keyboard: arrows move, R rotates, Delete removes.</p>
+    <p class="hint" style="margin:0">Drag to rearrange. Tap something to rotate it or take it out. Keyboard: arrows move, R rotates, Delete removes.</p>
   {:else}
     <h2>{item.title}</h2>
     <p class="hint">{TYPES[item.type].label}, {size(item).w}×{size(item).h}</p>
     <div class="row">
-      {#each ['Not started', 'Started', `Finished (${TYPES[item.type].verb})`] as label, i}
-        <button aria-pressed={item.progress === i} onclick={() => (item.progress = i)}>{label}</button>
-      {/each}
       {#if canRotate(item)}<button onclick={() => onblocked(!rotate(item.id))}>Rotate</button>{/if}
       <button onclick={() => remove(item.id)}>Take out of case</button>
     </div>

@@ -34,8 +34,8 @@ algorithmic next thing. Just a shelf, chosen on purpose.
    rotate to fit.
 2. **Commit in public.** Export the poster and share it. The challenge is
    honour-based: your friends saw your month, so the month is what you live with.
-3. **Live with it.** Mark things started and finished, check in each day, and
-   let the shelf decide what tonight is.
+3. **Live with it.** One case, one month. When you can't decide, the shelf
+   already did.
 4. **Share.** Export a poster — *"Here is my attaché for this month"* — or send
    a link with the whole case encoded inside it. Anyone opening it sees your
    month, read-only. The poster even carries the case data inside the picture,
@@ -48,7 +48,6 @@ algorithmic next thing. Just a shelf, chosen on purpose.
 - 🖼️ **Whole covers, never cropped**, framed on a blurred backdrop of themselves
 - ✋ **Manual covers** when search can't find one: upload, paste a link,
   Ctrl+V a copied image, or jump to a Google Images search
-- 🎲 **What tonight?** — the shelf picks an unfinished item for you
 - 🔗 **Shareable links** — the case travels inside the URL, no database
 - 📸 **PNG poster export** with the case embedded in the image; import by
   dropping the picture back onto the page

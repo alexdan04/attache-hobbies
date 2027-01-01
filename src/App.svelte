@@ -18,24 +18,11 @@
   $effect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('attacheTheme', theme); });
   let welcome = $state(!location.hash.startsWith('#shared=') && location.hash !== '#about');
   let about = $state(location.hash === '#about');
-  let tonight = $state(null), tonightTimer = null;
-  function pickTonight() {
-    const open = app.items.filter(i => i.progress < 2);
-    if (!open.length) { notice = 'Everything is finished. The shelf is proud of you.'; return; }
-    clearInterval(tonightTimer);
-    let ticks = 0;
-    tonightTimer = setInterval(() => {
-      const pick = open[Math.floor(Math.random() * open.length)];
-      selected = pick.id; tonight = pick;
-      if (++ticks > 14) { clearInterval(tonightTimer); notice = ''; }
-    }, 110);
-  }
 
   $effect(() => { saved = save(); });
   $effect(() => { const t = setInterval(() => (now = Date.now()), 15000); return () => clearInterval(t); });
 
   const used = $derived(app.items.reduce((n, i) => n + size(i).w * size(i).h, 0));
-  const done = $derived(app.items.filter(i => i.progress === 2).length);
 
   const blocked = isBlocked => (notice = isBlocked ? 'No room to turn that. Make a gap first.' : '');
   const go = v => { view = v; location.hash = v; };
@@ -135,7 +122,7 @@
       <ul>
         <li><strong>Pack.</strong> Search albums, books, games, films and TV; covers come with them. Sizes are the constraint: a game takes 2×3, a film or album 2×2, a book 1×2. Forty slots, no more.</li>
         <li><strong>Commit in public.</strong> Export the poster and share it. The challenge is honour-based: your friends saw your January, so January is what you live with.</li>
-        <li><strong>Live with it.</strong> Mark things started and finished, and let the shelf decide what tonight is.</li>
+        <li><strong>Live with it.</strong> One case, one month. When you can't decide, the shelf already did.</li>
         <li><strong>Share.</strong> Export a poster — "Here is my attaché for this month" — or send a link with the whole case inside it. No accounts, no database: your case lives in your browser, and the poster carries a copy of it.</li>
       </ul>
       <p>Constraint creates intention. Pack less, enjoy it more.</p>
@@ -159,7 +146,7 @@
    <div class="layout"><div class="stage">
     <div class="status">
       <h2>{monthName(now)}</h2>
-      <p>{used} of {COLS * ROWS} slots filled. {done} of {app.items.length} finished.</p>
+      <p>{used} of {COLS * ROWS} slots filled.</p>
     </div>
     <Case bind:selected onblocked={blocked} />
     <p class="msg" role="status">{notice}</p>
@@ -175,12 +162,6 @@
         onchange={e => { importPngFile(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }}>
       <p class="hint">Share the poster or a link, or drop an exported PNG anywhere on the page to restore its case.</p>
     </div>
-    {#if app.items.length}
-      <div class="row" style="margin-top:14px">
-        <button class="primary" onclick={pickTonight}>🎲 What tonight?</button>
-        {#if tonight}<p class="hint">Tonight: <strong>{tonight.title}</strong></p>{/if}
-      </div>
-    {/if}
     <PackForm bind:selected />
    </div></div>
   {/if}
