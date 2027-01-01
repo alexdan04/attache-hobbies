@@ -23,6 +23,18 @@
   let about = $state(location.hash === '#about');
   let holdProgress = $state(0), holdTimer = null, breakStep = $state(0);
   let breakDialog;
+  let tonight = $state(null), tonightTimer = null;
+  function pickTonight() {
+    const open = app.items.filter(i => i.progress < 2);
+    if (!open.length) { notice = 'Everything is finished. The shelf is proud of you.'; return; }
+    clearInterval(tonightTimer);
+    let ticks = 0;
+    tonightTimer = setInterval(() => {
+      const pick = open[Math.floor(Math.random() * open.length)];
+      selected = pick.id; tonight = pick;
+      if (++ticks > 14) { clearInterval(tonightTimer); notice = ''; }
+    }, 110);
+  }
 
   $effect(() => { saved = save(); });
   $effect(() => { const t = setInterval(() => (now = Date.now()), 15000); return () => clearInterval(t); });
@@ -103,7 +115,7 @@
     exporting = true; notice = '';
     try {
       const label = monthName(app.lock ? app.lock.at : now);
-      const blob = await renderCasePng({ items: app.items, monthLabel: label, locked: !!app.lock, broken: app.brokenLock?.count ?? 0 });
+      const blob = await renderCasePng({ items: app.items, monthLabel: label, locked: !!app.lock, broken: app.brokenLock?.count ?? 0, theme });
       const filename = `attache-${label.toLowerCase().replace(/\s+/g, '-')}.png`;
       await shareOrDownload(blob, filename, `My attaché for ${label}`);
     } catch {
@@ -208,6 +220,10 @@
       <p class="hint">Share the poster or a link, or drop an exported PNG anywhere on the page to restore its case.</p>
     </div>
     {#if app.lock}
+      <div class="row" style="margin-top:14px">
+        <button class="primary" onclick={pickTonight}>🎲 What tonight?</button>
+        {#if tonight}<p class="hint">Tonight: <strong>{tonight.title}</strong></p>{/if}
+      </div>
       <Month {now} />
       <div class="row" style="margin-top:14px">
         <button class="hold" onpointerdown={holdStart} onpointerup={holdEnd} onpointerleave={holdEnd} oncontextmenu={e => e.preventDefault()}>

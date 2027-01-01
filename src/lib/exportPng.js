@@ -7,8 +7,11 @@
 import { COLS, ROWS, TYPES } from './config.js';
 import { size } from './case.js';
 
-const BAIZE = '#24423b', BAIZE_DEEP = '#1b332e', SHELL = '#2b2a2e', FOAM = '#151518';
-const BRASS = '#c6a15b', BONE = '#eee8d8', BONE_DIM = '#b9c2b4';
+const PALETTES = {
+  dark:  { bg: '#0a0b0c', deep: '#121417', shell: '#1a1d20', foam: '#0d0f11', accent: '#c1272d', bone: '#e8e8e6', dim: '#9aa0a3', alarm: '#ff6b5e' },
+  light: { bg: '#e8ecec', deep: '#f4f6f6', shell: '#20282b', foam: '#2c363c', accent: '#b51f24', bone: '#172126', dim: '#4d5a60', alarm: '#b51f24' }
+};
+let P = PALETTES.dark;
 
 const W = 1600, PAD = 72;
 const CASE_W = W - PAD * 2;
@@ -135,9 +138,9 @@ function drawTile(ctx, item, img, gx, gy) {
   if (item.progress === 2) {
     ctx.beginPath();
     ctx.arc(x + tw - 26, y + 26, 20, 0, Math.PI * 2);
-    ctx.fillStyle = BONE;
+    ctx.fillStyle = P.bone;
     ctx.fill();
-    ctx.fillStyle = BAIZE_DEEP;
+    ctx.fillStyle = P.deep;
     ctx.font = '700 26px Barlow, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -187,25 +190,26 @@ async function embedCaseData(blob, payload) {
   }
 }
 
-export async function renderCasePng({ items, monthLabel, locked, broken = 0 }) {
+export async function renderCasePng({ items, monthLabel, locked, broken = 0, theme = 'dark' }) {
+  P = PALETTES[theme] ?? PALETTES.dark;
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = BAIZE;
+  ctx.fillStyle = P.bg;
   ctx.fillRect(0, 0, W, H);
 
   // Header
-  ctx.fillStyle = BONE;
+  ctx.fillStyle = P.bone;
   ctx.textBaseline = 'top';
   ctx.font = '700 84px "Barlow Semi Condensed", sans-serif';
   ctx.fillText('Attache Shelf', PAD, 56);
-  ctx.fillStyle = BRASS;
+  ctx.fillStyle = P.accent;
   ctx.font = '600 52px "Barlow Semi Condensed", sans-serif';
   ctx.fillText(`Here is my attaché for ${monthLabel}`, PAD, 152);
   const done = items.filter(i => i.progress === 2).length;
-  ctx.fillStyle = BONE_DIM;
+  ctx.fillStyle = P.dim;
   ctx.font = '400 34px Barlow, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText(locked ? `${done} of ${items.length} finished` : `${items.length} packed`, W - PAD, 66);
@@ -213,11 +217,11 @@ export async function renderCasePng({ items, monthLabel, locked, broken = 0 }) {
     ctx.save();
     ctx.translate(W - PAD - 190, 150);
     ctx.rotate(-0.06);
-    ctx.strokeStyle = '#f0a08a';
+    ctx.strokeStyle = P.alarm;
     ctx.lineWidth = 4;
     roundRect(ctx, -190, -34, 380, 68, 10);
     ctx.stroke();
-    ctx.fillStyle = '#f0a08a';
+    ctx.fillStyle = P.alarm;
     ctx.font = '700 40px "Barlow Semi Condensed", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(broken > 1 ? `LOCK BROKEN ×${broken}` : 'LOCK BROKEN', 0, -20);
@@ -231,7 +235,7 @@ export async function renderCasePng({ items, monthLabel, locked, broken = 0 }) {
   ctx.lineWidth = 16;
   roundRect(ctx, W / 2 - 150, caseY - 44, 300, 60, 28);
   ctx.stroke();
-  ctx.fillStyle = SHELL;
+  ctx.fillStyle = P.shell;
   roundRect(ctx, caseX, caseY, CASE_W, GRID_H + 56, 32);
   ctx.fill();
   ctx.strokeStyle = '#3a393e';
@@ -241,7 +245,7 @@ export async function renderCasePng({ items, monthLabel, locked, broken = 0 }) {
 
   // Foam grid
   const gx = caseX + 28, gy = caseY + 28;
-  ctx.fillStyle = FOAM;
+  ctx.fillStyle = P.foam;
   roundRect(ctx, gx, gy, CELL * COLS, GRID_H, 12);
   ctx.fill();
   ctx.strokeStyle = 'rgba(238,232,216,.13)';
@@ -257,7 +261,7 @@ export async function renderCasePng({ items, monthLabel, locked, broken = 0 }) {
   items.forEach((item, i) => drawTile(ctx, item, images[i], gx, gy));
 
   // Latches
-  ctx.fillStyle = BRASS;
+  ctx.fillStyle = P.accent;
   for (const lx of [caseX + CASE_W * 0.14, caseX + CASE_W * 0.86 - 104]) {
     roundRect(ctx, lx, caseY + GRID_H + 44, 104, 34, 8);
     ctx.fill();
@@ -269,7 +273,7 @@ export async function renderCasePng({ items, monthLabel, locked, broken = 0 }) {
   const summary = Object.entries(counts)
     .map(([type, n]) => `${n} ${TYPES[type].label.toLowerCase()}${n > 1 ? 's' : ''}`)
     .join(' · ');
-  ctx.fillStyle = BONE_DIM;
+  ctx.fillStyle = P.dim;
   ctx.font = '400 34px Barlow, sans-serif';
   ctx.fillText(summary, PAD, H - FOOTER_H + 34);
   ctx.textAlign = 'right';
