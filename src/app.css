@@ -303,8 +303,8 @@ header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
 
 /* Sliding segmented thumb */
 .segmented{position:relative}
-.segmented-thumb{position:absolute;top:0;left:0;width:33.333%;height:100%;background:var(--brass);
-  transform:translateX(var(--thumb-x,100%));transition:transform .38s cubic-bezier(.3,1.25,.4,1)}
+.segmented-thumb{position:absolute;top:3px;left:3px;width:calc(33.333% - 6px);height:calc(100% - 6px);background:var(--brass);border-radius:7px;
+  transform:translateX(calc(var(--thumb-x,100%) + var(--thumb-nudge,0px)));transition:transform .38s cubic-bezier(.3,1.25,.4,1)}
 .segmented button{position:relative;z-index:1;flex:1;transition:color .25s ease}
 .segmented button.primary{background:transparent;color:var(--on-accent);font-weight:700}
 @media (prefers-reduced-motion: reduce){.segmented-thumb{transition:none}}
