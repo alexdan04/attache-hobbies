@@ -171,7 +171,7 @@
           <button aria-pressed={app.difficulty === key} class={app.difficulty === key ? 'primary' : ''}
             onclick={() => { const removed = setDifficulty(key); selected = null;
               notice = removed.length ? `Switched to ${d.label}. Taken out (no room): ${removed.join(', ')}.` : `Switched to ${d.label} — ${d.cols}×${d.rows}, ${d.cols * d.rows} slots.`; }}>
-            {d.label} {d.cols}×{d.rows}
+            {d.label}
           </button>
         {/each}
       </div>
