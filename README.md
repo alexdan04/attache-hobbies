@@ -51,7 +51,8 @@ algorithmic next thing. Just a shelf, chosen on purpose.
 - 🔗 **Shareable links** — the case travels inside the URL, no database
 - 📸 **PNG poster export** with the case embedded in the image; import by
   dropping the picture back onto the page
-- 📱 **One page, no scrolling** on desktop; responsive down to phones
+- 📱 **Two-column layout** on desktop, stacked on phones; Raccoon Noir dark
+  and Umbrella Laboratory light themes
 - 🌫️ **Welcome screen** behind frosted glass, with an About page telling the story
 
 ## Privacy by architecture
@@ -64,8 +65,8 @@ share the link or the poster. Covers are fetched from public catalogues:
 [Open Library](https://openlibrary.org),
 [Cinemeta](https://www.stremio.com),
 [TVmaze](https://www.tvmaze.com),
-[Wikidata](https://www.wikidata.org)/Steam and
-[FreeToGame](https://www.freetogame.com).
+[Wikidata](https://www.wikidata.org)/Steam,
+[FreeToGame](https://www.freetogame.com), Deezer and the App Store.
 Known limits: very new Steam games may lack predictable cover URLs, and
 console-only games may need a manual cover.
 
