@@ -7,8 +7,8 @@ export const KEY = 'attacheShelf.v1'; // same key as v1, so your saved case carr
 export const TYPES = {
   album:  { label: 'Album',             w: 2, h: 2, verb: 'listened', search: 'music' },
   book:   { label: 'Book',              w: 1, h: 2, verb: 'read',     search: 'books' },
-  game:   { label: 'Game',              w: 1, h: 2, verb: 'played',  search: 'games' },
-  film:   { label: 'Film',              w: 1, h: 2, verb: 'watched', search: 'films' },
+  game:   { label: 'Game',              w: 2, h: 3, verb: 'played',  search: 'games' },
+  film:   { label: 'Film',              w: 2, h: 2, verb: 'watched', search: 'films' },
   boxset: { label: 'TV season box set', w: 2, h: 2, verb: 'watched', search: 'tv' }
 };
 

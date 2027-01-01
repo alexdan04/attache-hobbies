@@ -22,10 +22,33 @@ function convert(items, canReflow) {
   }
 }
 
+// Games and films grew in version 3 (game 1x2 -> 2x3, film 1x2 -> 2x2):
+// a case could hold twenty of either, which constrained nothing.
+// Locked and archived cases keep the sizes they were packed at; an open
+// case reflows each item to its new size where it fits, games first.
+function resizeGamesAndFilms(items, canReflow) {
+  for (const item of items) {
+    if ((item.type === 'game' || item.type === 'film') && !item.fixed) item.fixed = [1, 2];
+  }
+  if (!canReflow) return;
+  const order = { game: 0, film: 1 };
+  const growing = items.filter(i => i.fixed && i.type in order)
+    .sort((a, b) => order[a.type] - order[b.type]);
+  for (const item of growing) {
+    const { fixed, ...resized } = item;
+    const spot = nearestSpot(items, resized, item.x, item.y);
+    if (spot) { delete item.fixed; Object.assign(item, spot); }
+  }
+}
+
 export function migrate(data) {
-  if (data.version === 2) return data;
-  convert(data.items, !data.lock);
-  for (const past of data.archive ?? []) convert(past.items, false);
-  data.version = 2;
+  if (data.version === 3) return data;
+  if (data.version !== 2) {
+    convert(data.items, !data.lock);
+    for (const past of data.archive ?? []) convert(past.items, false);
+  }
+  resizeGamesAndFilms(data.items, !data.lock);
+  for (const past of data.archive ?? []) resizeGamesAndFilms(past.items, false);
+  data.version = 3;
   return data;
 }
