@@ -243,7 +243,7 @@
   {/if}
 </main>
 
-<footer>Saved in this browser only. Covers from <a href="https://coverartarchive.org">Cover Art Archive</a>, <a href="https://music.apple.com">Apple Music</a>, <a href="https://openlibrary.org">Open Library</a>, <a href="https://www.stremio.com">Cinemeta</a>, <a href="https://www.tvmaze.com">TVmaze</a>, <a href="https://www.wikidata.org">Wikidata</a>/Steam and <a href="https://www.freetogame.com">FreeToGame</a>.</footer>
+<footer>Inspired by <a href="https://youtu.be/8rVXuDUqt4c">Cary The Snail</a>'s shelf experiment. Saved in this browser only. Covers from <a href="https://coverartarchive.org">Cover Art Archive</a>, <a href="https://music.apple.com">Apple Music</a>, <a href="https://openlibrary.org">Open Library</a>, <a href="https://www.stremio.com">Cinemeta</a>, <a href="https://www.tvmaze.com">TVmaze</a>, <a href="https://www.wikidata.org">Wikidata</a>/Steam and <a href="https://www.freetogame.com">FreeToGame</a>.</footer>
 
 <dialog bind:this={dialog}>
   <h2>Lock the case?</h2>
