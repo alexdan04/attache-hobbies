@@ -14,7 +14,7 @@ const W = 1600, PAD = 72;
 const CASE_W = W - PAD * 2;
 const CELL = (CASE_W - 56) / COLS;          // 28px shell padding each side
 const GRID_H = CELL * ROWS;
-const HEADER_H = 250, FOOTER_H = 130;
+const HEADER_H = 300, FOOTER_H = 130;
 const H = HEADER_H + GRID_H + 56 + FOOTER_H;
 
 function loadImage(src) {
