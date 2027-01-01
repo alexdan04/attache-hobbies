@@ -229,3 +229,9 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--bra
 header h1{background:linear-gradient(90deg,#c1272d 0 50%,var(--bone) 50% 100%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;transition:background-position 1.1s ease}
 header h1:hover{background-position:0 0}
 header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
+
+/* Panel glides instead of shoving */
+.panel{transition:min-height .35s ease}
+.panel-inner{animation:panel-in .32s ease both}
+@keyframes panel-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel-inner{animation:none}}

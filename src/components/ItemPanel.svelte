@@ -9,6 +9,8 @@
 </script>
 
 <section class="panel" aria-live="polite">
+  {#key item?.id ?? 'none'}
+  <div class="panel-inner">
   {#if !item}
     <p class="hint" style="margin:0">Drag to rearrange. Tap something to rotate it or take it out. Keyboard: arrows move, R rotates, Delete removes.</p>
   {:else}
@@ -21,4 +23,6 @@
     <CoverPicker title={item.title} type={item.type} cover={item.cover} coverAlt={item.coverAlt}
       oncover={(c, alt) => { item.cover = c; item.coverAlt = alt; }} />
   {/if}
+  </div>
+  {/key}
 </section>
