@@ -254,3 +254,9 @@ header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
 .empty-hint p{margin:0;font-family:"Barlow Semi Condensed",sans-serif;font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:600;color:var(--bone);opacity:.85}
 .empty-hint .empty-sub{font-family:Barlow,sans-serif;font-size:clamp(.9rem,2vw,1.05rem);font-weight:400;color:var(--bone-dim);margin-top:8px}
 .grid{position:relative}
+
+/* Duplicate guard */
+.poster{position:relative}
+.poster.in-case{opacity:.55;cursor:default}
+.poster.in-case img{filter:grayscale(.6)}
+.in-case-badge{position:absolute;top:12px;left:12px;z-index:2;background:var(--brass);color:var(--on-accent);font-weight:700;font-size:.78rem;padding:3px 9px;border-radius:999px;box-shadow:0 4px 14px #0008}

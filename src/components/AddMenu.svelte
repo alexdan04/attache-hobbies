@@ -29,6 +29,8 @@
     const d = dims(app.difficulty);
     return d.cols * d.rows - app.items.reduce((n, i) => n + size(i).w * size(i).h, 0);
   });
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const inCase = r => app.items.some(i => i.type === type && norm(i.title) === norm(r.title));
   const pickFits = $derived(pick ? !!firstSpot(app.items, { type, id: 'new' }, app.difficulty) : false);
 
   async function runSearch(text) {
@@ -110,7 +112,9 @@
       {#if !query.trim() && results.length}<p class="hint">Popular right now — or search for yours.</p>{/if}
       <div class="poster-grid">
         {#each results as r (r.id ?? r.title)}
-          <button class="poster" class:picked={pick === r} onclick={() => { pick = r; manualCover = null; manualAlt = null; }}>
+          <button class="poster" class:picked={pick === r} class:in-case={inCase(r)} disabled={inCase(r)}
+            onclick={() => { pick = r; manualCover = null; manualAlt = null; }}>
+            {#if inCase(r)}<span class="in-case-badge">✓ In your case</span>{/if}
             {#if r.cover}
               <img src={r.cover} alt="" loading="lazy" onerror={e => { if (r.coverAlt && e.currentTarget.src !== r.coverAlt) e.currentTarget.src = r.coverAlt; else e.currentTarget.remove(); }} />
             {:else}
