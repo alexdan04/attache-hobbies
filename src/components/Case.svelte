@@ -4,7 +4,7 @@
   import { app, remove, rotate } from '../lib/state.svelte.js';
   import Tile from './Tile.svelte';
 
-  let { selected = $bindable(), onblocked, items = null, locked = null } = $props();
+  let { selected = $bindable(), onblocked, items = null, locked = null, celebrate = false } = $props();
   const shown = $derived(items ?? app.items);
   const isLocked = $derived(locked ?? !!app.lock);
   let grid;
@@ -64,7 +64,7 @@
   });
 </script>
 
-<div class={{ locked: isLocked }}>
+<div class={{ locked: isLocked, celebrate }}>
   <div class="case">
     <div class="handle" aria-hidden="true"></div>
     <div class="grid" bind:this={grid} aria-label="Attaché case, {COLS} by {ROWS} slots">

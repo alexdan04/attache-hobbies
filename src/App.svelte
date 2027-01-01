@@ -17,6 +17,7 @@
   let shared = $state(null);       // a case opened from a share link, read-only
   let pendingImport = $state(null); // payload waiting on replace confirmation
   let importDialog, fileInput;
+  let ceremony = $state(false);
 
   $effect(() => { saved = save(); });
   $effect(() => { const t = setInterval(() => (now = Date.now()), 15000); return () => clearInterval(t); });
@@ -31,7 +32,7 @@
 
   const blocked = isBlocked => (notice = isBlocked ? 'No room to turn that. Make a gap first.' : '');
   const go = v => { view = v; location.hash = v; };
-  function lock() { lockCase(); now = Date.now(); selected = null; dialog.close(); }
+  function lock() { lockCase(); now = Date.now(); selected = null; dialog.close(); ceremony = true; }
 
   // A share link carries the whole case in the URL: show it read-only,
   // never overwrite the visitor's own case without asking.
@@ -126,8 +127,19 @@
         {:else}{used} of {COLS * ROWS} slots filled{/if}
       </p>
     </div>
-    <Case bind:selected onblocked={blocked} />
+    <Case bind:selected onblocked={blocked} celebrate={ceremony} />
     <p class="msg" role="status">{notice}</p>
+    {#if ceremony && app.lock}
+      <section class="ceremony">
+        <h2>Locked. 🔒</h2>
+        <p>Here is your attaché for {monthName(app.lock.at)}. {app.items.length} items, no take-backs — the month is the shelf now.</p>
+        <div class="row">
+          <button class="primary" onclick={exportPng} disabled={exporting}>{exporting ? 'Drawing your attaché…' : 'Export PNG'}</button>
+          <button onclick={copyShareLink}>Share link</button>
+          <button onclick={() => (ceremony = false)}>Done</button>
+        </div>
+      </section>
+    {/if}
     <ItemPanel {selected} onblocked={blocked} />
     <div class="row" style="margin-top:14px">
       {#if app.items.length}
