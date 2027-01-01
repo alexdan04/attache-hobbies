@@ -29,8 +29,7 @@ algorithmic next thing. Just a shelf, chosen on purpose.
 ## How it works
 
 1. **Pack.** Search albums, books, games, films and TV — cover art comes with
-   them. Sizes are the constraint: a game takes 2×3 slots, a film, album or TV
-   season 2×2, a book 1×2. Three briefcases: Easy 10×6, Normal 8×5, Hard 6×4.
+   them. Sizes are the constraint: a TV season takes 2×3 slots, a game or album 2×2, a film or book 1×2. Three briefcases: Easy 10×6, Normal 8×5, Hard 6×4.
    Drag to arrange, rotate to fit.
 2. **Commit in public.** Export the poster and share it. The challenge is
    honour-based: your friends saw your month, so the month is what you live with.

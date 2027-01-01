@@ -41,14 +41,29 @@ function resizeGamesAndFilms(items, canReflow) {
   }
 }
 
+// Version 4 sizes (Alex's realistic month): game 2x3 -> 2x2, film 2x2 -> 1x2,
+// TV season 2x2 -> 2x3. Shrinking items keep their spot; growing box sets
+// reflow to the nearest fit, or keep their old size if the case is too full.
+function resizeV4(data) {
+  for (const item of data.items) {
+    if (item.type !== 'boxset' || item.fixed) continue;
+    const { fixed, ...resized } = item;
+    const spot = nearestSpot(data.items, resized, item.x, item.y, data.difficulty);
+    if (spot) Object.assign(item, spot);
+    else item.fixed = [2, 2];
+  }
+}
+
 export function migrate(data) {
-  if (data.version === 3) return data;
+  if (data.version === 4) return data;
+  if (data.version === 3) { resizeV4(data); data.version = 4; return data; }
   if (data.version !== 2) {
     convert(data.items, !data.lock);
     for (const past of data.archive ?? []) convert(past.items, false);
   }
   resizeGamesAndFilms(data.items, !data.lock);
   for (const past of data.archive ?? []) resizeGamesAndFilms(past.items, false);
-  data.version = 3;
+  resizeV4(data);
+  data.version = 4;
   return data;
 }

@@ -7,7 +7,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 function fresh() {
   // A brand-new visitor opens an empty case: the first pack is theirs.
-  return { version: 3, items: [], difficulty: 'normal' };
+  return { version: 4, items: [], difficulty: 'normal' };
 }
 
 function load() {

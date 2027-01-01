@@ -128,7 +128,7 @@
       <p>Streaming made everything available and nothing chosen. This is the opposite: a small case that forces the question <em>what do I actually want this month?</em> — and makes the answer visible.</p>
       <h3>How it works</h3>
       <ul>
-        <li><strong>Pack.</strong> Search albums, books, games, films and TV; covers come with them. Sizes are the constraint: a game takes 2×3, a film or album 2×2, a book 1×2. Pick your briefcase — Easy 10×6, Normal 8×5, or Hard 6×4.</li>
+        <li><strong>Pack.</strong> Search albums, books, games, films and TV; covers come with them. Sizes are the constraint: a TV season takes 2×3, a game or album 2×2, a film or book 1×2. Pick your briefcase — Easy 10×6, Normal 8×5, or Hard 6×4.</li>
         <li><strong>Commit in public.</strong> Export the poster and share it. The challenge is honour-based: your friends saw your month, so the month is what you live with.</li>
         <li><strong>Live with it.</strong> One case, one month. When you can't decide, the shelf already did.</li>
         <li><strong>Share.</strong> Export a poster — "Here is my attaché for this month" — or send a link with the whole case inside it. No accounts, no database: your case lives in your browser, and the poster carries a copy of it.</li>
