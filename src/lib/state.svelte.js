@@ -69,3 +69,11 @@ export function archiveCase() {
   app.lock = null;
   app.checkins = {};
 }
+
+// Replace the current case with an imported/shared one. Fresh ids, no lock:
+// an imported case is a starting point to pack from, not a locked month.
+export function importCase(items) {
+  app.items = items.map(item => ({ progress: 0, ...item, id: uid() }));
+  app.lock = null;
+  app.checkins = {};
+}

@@ -1,18 +1,22 @@
 <script>
   import { COLS, ROWS, KEY, monthName } from './lib/config.js';
   import { size } from './lib/case.js';
-  import { app, save, reload, lockCase } from './lib/state.svelte.js';
+  import { app, save, reload, lockCase, importCase } from './lib/state.svelte.js';
   import Case from './components/Case.svelte';
   import ItemPanel from './components/ItemPanel.svelte';
   import PackForm from './components/PackForm.svelte';
   import Month from './components/Month.svelte';
   import Archive from './components/Archive.svelte';
   import { renderCasePng, shareOrDownload } from './lib/exportPng.js';
+  import { shareLink, decodeCase, caseFromPng } from './lib/share.js';
 
   let view = $state(location.hash === '#archive' ? 'archive' : 'case');
   let selected = $state(null), now = $state(Date.now()), saved = $state(true), notice = $state('');
   let dialog;
   let exporting = $state(false);
+  let shared = $state(null);       // a case opened from a share link, read-only
+  let pendingImport = $state(null); // payload waiting on replace confirmation
+  let importDialog, fileInput;
 
   $effect(() => { saved = save(); });
   $effect(() => { const t = setInterval(() => (now = Date.now()), 15000); return () => clearInterval(t); });
@@ -29,6 +33,47 @@
   const go = v => { view = v; location.hash = v; };
   function lock() { lockCase(); now = Date.now(); selected = null; dialog.close(); }
 
+  // A share link carries the whole case in the URL: show it read-only,
+  // never overwrite the visitor's own case without asking.
+  async function loadShared() {
+    const match = location.hash.match(/^#shared=(.+)$/);
+    if (!match) { shared = null; return; }
+    try {
+      const payload = await decodeCase(match[1]);
+      shared = { month: payload.month ?? 'Shared case', items: payload.items.map((item, i) => ({ progress: 0, ...item, id: 'shared-' + i })) };
+      view = 'case';
+    } catch { notice = 'That share link could not be read.'; }
+  }
+  loadShared();
+
+  async function copyShareLink() {
+    notice = '';
+    try {
+      const link = await shareLink(app.items, monthName(app.lock ? app.lock.at : now));
+      if (navigator.share) { await navigator.share({ title: 'My attaché', url: link }); }
+      else { await navigator.clipboard.writeText(link); notice = 'Share link copied. Anyone opening it sees this case.'; }
+    } catch (e) { if (e.name !== 'AbortError') notice = 'Could not create the share link in this browser.'; }
+  }
+
+  async function importPngFile(file) {
+    if (!file) return;
+    notice = '';
+    try {
+      pendingImport = await caseFromPng(file);
+      importDialog.showModal();
+    } catch { notice = 'No case data found in that picture. Export a PNG from Attache Shelf and drop that one in.'; }
+  }
+
+  function confirmImport() {
+    importCase(pendingImport.items);
+    pendingImport = null;
+    shared = null;
+    selected = null;
+    location.hash = 'case';
+    importDialog.close();
+    notice = 'Case imported. It is yours to pack from here.';
+  }
+
   async function exportPng() {
     exporting = true; notice = '';
     try {
@@ -43,7 +88,9 @@
 </script>
 
 <svelte:window
-  onhashchange={() => (view = location.hash === '#archive' ? 'archive' : 'case')}
+  onhashchange={() => { view = location.hash === '#archive' ? 'archive' : 'case'; loadShared(); }}
+  ondragover={e => e.preventDefault()}
+  ondrop={e => { e.preventDefault(); importPngFile(e.dataTransfer.files?.[0]); }}
   onstorage={e => e.key === KEY && reload()} />
 <svelte:document onvisibilitychange={() => (now = Date.now())} />
 
@@ -58,7 +105,18 @@
 <main>
   {#if !saved}<p class="msg" role="alert">This browser isn't saving data, so your case will be lost when you close the page.</p>{/if}
 
-  {#if view === 'archive'}
+  {#if shared}
+    <div class="status">
+      <h2>{shared.month}</h2>
+      <p>A shared case, {shared.items.length} items. Yours is untouched.</p>
+    </div>
+    <Case items={shared.items} locked={true} bind:selected onblocked={blocked} />
+    <p class="msg" role="status">{notice}</p>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" onclick={() => { pendingImport = shared; importDialog.showModal(); }}>Make it mine</button>
+      <button onclick={() => { shared = null; location.hash = 'case'; }}>Back to my case</button>
+    </div>
+  {:else if view === 'archive'}
     <Archive />
   {:else}
     <div class="status">
@@ -71,12 +129,16 @@
     <Case bind:selected onblocked={blocked} />
     <p class="msg" role="status">{notice}</p>
     <ItemPanel {selected} onblocked={blocked} />
-    {#if app.items.length}
-      <div class="row" style="margin-top:14px">
+    <div class="row" style="margin-top:14px">
+      {#if app.items.length}
         <button onclick={exportPng} disabled={exporting}>{exporting ? 'Drawing your attaché…' : 'Export PNG'}</button>
-        <p class="hint">Here is your attaché for this month, as a picture to share.</p>
-      </div>
-    {/if}
+        <button onclick={copyShareLink}>Share link</button>
+      {/if}
+      <button onclick={() => fileInput.click()}>Import PNG</button>
+      <input bind:this={fileInput} type="file" accept="image/png" hidden
+        onchange={e => { importPngFile(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }}>
+      <p class="hint">Share the poster or a link, or drop an exported PNG anywhere on the page to restore its case.</p>
+    </div>
     {#if app.lock}
       <Month {now} />
     {:else}
@@ -96,4 +158,10 @@
   <p>Your {app.items.length} items stay in the case until the end of {lastDay}. You can't add, remove, move or rotate anything, and there is no unlock button.</p>
   <!-- svelte-ignore a11y_autofocus -->
   <div class="row"><button class="primary" onclick={lock}>Lock it</button><button autofocus onclick={() => dialog.close()}>Keep packing</button></div>
+</dialog>
+
+<dialog bind:this={importDialog}>
+  <h2>Replace your case?</h2>
+  <p>This brings in {pendingImport?.items.length ?? 0} items{pendingImport?.month ? ` from ${pendingImport.month}` : ''} and replaces what is in your case now. Your archive stays as it is.</p>
+  <div class="row"><button class="primary" onclick={confirmImport}>Replace my case</button><button autofocus onclick={() => { pendingImport = null; importDialog.close(); }}>Keep mine</button></div>
 </dialog>
