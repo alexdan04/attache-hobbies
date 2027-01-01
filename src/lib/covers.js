@@ -348,6 +348,15 @@ async function games(text, signal) {
   return results;
 }
 
+async function books(text, signal) {
+  const answers = await Promise.allSettled([openLibraryBooks(text, signal), googleBooks(text, signal)]);
+  signal.throwIfAborted();
+  const [ol, gb] = answers.map(a => a.value ?? []);
+  const results = merge([...ol, ...gb], text);
+  if (!results.length && answers.some(a => a.status === 'rejected')) throw new Error('Search incomplete');
+  return results;
+}
+
 const SEARCH = { music, books, games, films, tv };
 
 export async function suggest(kind, text, signal) {
