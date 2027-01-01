@@ -1,7 +1,10 @@
-// Settings you are likely to tweak.
-// If you change COLS or ROWS, also update .grid (aspect-ratio, background-size) in app.css.
-export const COLS = 8;
-export const ROWS = 5;
+// Three briefcases, three challenges. Item sizes never change; the case does.
+export const DIFFICULTIES = {
+  easy:   { label: 'Easy',   cols: 10, rows: 6 },
+  normal: { label: 'Normal', cols: 8,  rows: 5 },
+  hard:   { label: 'Hard',   cols: 6,  rows: 4 }
+};
+export const dims = difficulty => DIFFICULTIES[difficulty] ?? DIFFICULTIES.normal;
 export const KEY = 'attacheShelf.v1'; // same key as v1, so your saved case carries over
 
 export const TYPES = {

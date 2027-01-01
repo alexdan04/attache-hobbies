@@ -6,11 +6,11 @@ const FIELDS = ['title', 'type', 'colour', 'x', 'y', 'rot', 'fixed', 'cover', 'c
 
 // Uploaded covers are data URLs and far too big for a link; they stay behind
 // (the PNG poster keeps them). Everything else travels.
-export function casePayload(items, monthLabel, broken = 0) {
+export function casePayload(items, monthLabel, difficulty = 'normal') {
   return {
     v: 1,
     month: monthLabel,
-    broken,
+    difficulty,
     items: items.map(item => {
       const out = {};
       for (const f of FIELDS) {
@@ -59,8 +59,8 @@ export async function decodeCase(text) {
   return payload;
 }
 
-export async function shareLink(items, monthLabel, broken = 0) {
-  const encoded = await encodeCase(casePayload(items, monthLabel, broken));
+export async function shareLink(items, monthLabel, difficulty) {
+  const encoded = await encodeCase(casePayload(items, monthLabel, difficulty));
   return `${location.origin}${location.pathname}#shared=${encoded}`;
 }
 

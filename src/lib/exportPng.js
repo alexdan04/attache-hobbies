@@ -4,7 +4,7 @@
 // TVmaze all do), through the free weserv image proxy when it does not, and
 // fall back to the colour tile if both fail. The case data is also embedded
 // in the PNG as a text chunk, so the picture doubles as a backup.
-import { COLS, ROWS, TYPES } from './config.js';
+import { TYPES, DIFFICULTIES, dims } from './config.js';
 import { size } from './case.js';
 
 const PALETTES = {
@@ -15,10 +15,8 @@ let P = PALETTES.dark;
 
 const W = 1600, PAD = 72;
 const CASE_W = W - PAD * 2;
-const CELL = (CASE_W - 56) / COLS;          // 28px shell padding each side
-const GRID_H = CELL * ROWS;
+let CELL = (CASE_W - 56) / 8;
 const HEADER_H = 300, FOOTER_H = 190;
-const H = HEADER_H + GRID_H + 56 + FOOTER_H;
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -190,8 +188,12 @@ async function embedCaseData(blob, payload) {
   }
 }
 
-export async function renderCasePng({ items, monthLabel, locked, broken = 0, theme = 'dark' }) {
+export async function renderCasePng({ items, monthLabel, theme = 'dark', difficulty = 'normal' }) {
   P = PALETTES[theme] ?? PALETTES.dark;
+  const { cols, rows } = dims(difficulty);
+  CELL = (CASE_W - 56) / cols;
+  const GRID_H = CELL * rows;
+  const H = HEADER_H + GRID_H + 56 + FOOTER_H;
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -208,25 +210,10 @@ export async function renderCasePng({ items, monthLabel, locked, broken = 0, the
   ctx.fillStyle = P.accent;
   ctx.font = '600 52px "Barlow Semi Condensed", sans-serif';
   ctx.fillText(`Here is my attaché for ${monthLabel}`, PAD, 152);
-  const done = items.filter(i => i.progress === 2).length;
   ctx.fillStyle = P.dim;
   ctx.font = '400 34px Barlow, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(locked ? `${done} of ${items.length} finished` : `${items.length} packed`, W - PAD, 66);
-  if (broken) {
-    ctx.save();
-    ctx.translate(W - PAD - 190, 150);
-    ctx.rotate(-0.06);
-    ctx.strokeStyle = P.alarm;
-    ctx.lineWidth = 4;
-    roundRect(ctx, -190, -34, 380, 68, 10);
-    ctx.stroke();
-    ctx.fillStyle = P.alarm;
-    ctx.font = '700 40px "Barlow Semi Condensed", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(broken > 1 ? `LOCK BROKEN ×${broken}` : 'LOCK BROKEN', 0, -20);
-    ctx.restore();
-  }
+  ctx.fillText(`${DIFFICULTIES[difficulty]?.label ?? 'Normal'} · ${items.length} packed`, W - PAD, 66);
   ctx.textAlign = 'left';
 
   // Case shell + handle
@@ -246,15 +233,15 @@ export async function renderCasePng({ items, monthLabel, locked, broken = 0, the
   // Foam grid
   const gx = caseX + 28, gy = caseY + 28;
   ctx.fillStyle = P.foam;
-  roundRect(ctx, gx, gy, CELL * COLS, GRID_H, 12);
+  roundRect(ctx, gx, gy, CELL * cols, GRID_H, 12);
   ctx.fill();
   ctx.strokeStyle = 'rgba(238,232,216,.13)';
   ctx.lineWidth = 2;
-  for (let i = 1; i < COLS; i++) {
+  for (let i = 1; i < cols; i++) {
     ctx.beginPath(); ctx.moveTo(gx + i * CELL, gy); ctx.lineTo(gx + i * CELL, gy + GRID_H); ctx.stroke();
   }
-  for (let i = 1; i < ROWS; i++) {
-    ctx.beginPath(); ctx.moveTo(gx, gy + i * CELL); ctx.lineTo(gx + CELL * COLS, gy + i * CELL); ctx.stroke();
+  for (let i = 1; i < rows; i++) {
+    ctx.beginPath(); ctx.moveTo(gx, gy + i * CELL); ctx.lineTo(gx + CELL * cols, gy + i * CELL); ctx.stroke();
   }
 
   const images = await Promise.all(items.map(coverImage));
@@ -282,7 +269,7 @@ export async function renderCasePng({ items, monthLabel, locked, broken = 0, the
 
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('PNG export failed');
-  return embedCaseData(blob, { month: monthLabel, items, broken });
+  return embedCaseData(blob, { month: monthLabel, items, difficulty });
 }
 
 // Share sheet on phones, plain download everywhere else.

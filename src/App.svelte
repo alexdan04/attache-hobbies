@@ -1,7 +1,7 @@
 <script>
-  import { COLS, ROWS, KEY, monthName } from './lib/config.js';
+  import { KEY, monthName, DIFFICULTIES, dims } from './lib/config.js';
   import { size } from './lib/case.js';
-  import { app, save, reload, importCase } from './lib/state.svelte.js';
+  import { app, save, reload, importCase, setDifficulty } from './lib/state.svelte.js';
   import Case from './components/Case.svelte';
   import ItemPanel from './components/ItemPanel.svelte';
   import PackForm from './components/PackForm.svelte';
@@ -34,7 +34,7 @@
     if (!match) { shared = null; return; }
     try {
       const payload = await decodeCase(match[1]);
-      shared = { month: payload.month ?? 'Shared case', items: payload.items.map((item, i) => ({ progress: 0, ...item, id: 'shared-' + i })) };
+      shared = { month: payload.month ?? 'Shared case', difficulty: payload.difficulty ?? 'normal', items: payload.items.map((item, i) => ({ progress: 0, ...item, id: 'shared-' + i })) };
       view = 'case';
     } catch { notice = 'That share link could not be read.'; }
   }
@@ -43,7 +43,7 @@
   async function copyShareLink() {
     notice = '';
     try {
-      const link = await shareLink(app.items, monthName(now));
+      const link = await shareLink(app.items, monthName(now), app.difficulty);
       if (navigator.share) { await navigator.share({ title: 'My attaché', url: link }); }
       else { await navigator.clipboard.writeText(link); notice = 'Share link copied. Anyone opening it sees this case.'; }
     } catch (e) { if (e.name !== 'AbortError') notice = 'Could not create the share link in this browser.'; }
@@ -59,7 +59,7 @@
   }
 
   function confirmImport() {
-    importCase(pendingImport.items);
+    importCase(pendingImport.items, pendingImport.difficulty);
     pendingImport = null;
     shared = null;
     selected = null;
@@ -72,7 +72,7 @@
     exporting = true; notice = '';
     try {
       const label = monthName(now);
-      const blob = await renderCasePng({ items: app.items, monthLabel: label, theme });
+      const blob = await renderCasePng({ items: app.items, monthLabel: label, theme, difficulty: app.difficulty });
       const filename = `attache-${label.toLowerCase().replace(/\s+/g, '-')}.png`;
       await shareOrDownload(blob, filename, `My attaché for ${label}`);
     } catch {
@@ -120,7 +120,7 @@
       <p>Streaming made everything available and nothing chosen. This is the opposite: a small case that forces the question <em>what do I actually want this month?</em> — and makes the answer visible.</p>
       <h3>How it works</h3>
       <ul>
-        <li><strong>Pack.</strong> Search albums, books, games, films and TV; covers come with them. Sizes are the constraint: a game takes 2×3, a film or album 2×2, a book 1×2. Forty slots, no more.</li>
+        <li><strong>Pack.</strong> Search albums, books, games, films and TV; covers come with them. Sizes are the constraint: a game takes 2×3, a film or album 2×2, a book 1×2. Pick your briefcase — Easy 10×6, Normal 8×5, or Hard 6×4.</li>
         <li><strong>Commit in public.</strong> Export the poster and share it. The challenge is honour-based: your friends saw your month, so the month is what you live with.</li>
         <li><strong>Live with it.</strong> One case, one month. When you can't decide, the shelf already did.</li>
         <li><strong>Share.</strong> Export a poster — "Here is my attaché for this month" — or send a link with the whole case inside it. No accounts, no database: your case lives in your browser, and the poster carries a copy of it.</li>
@@ -132,9 +132,9 @@
    <div class="layout"><div class="stage">
     <div class="status">
       <h2>{shared.month}</h2>
-      <p>A shared case, {shared.items.length} items. Yours is untouched.</p>
+      <p>A shared case, {shared.items.length} items, {DIFFICULTIES[shared.difficulty]?.label ?? 'Normal'} difficulty. Yours is untouched.</p>
     </div>
-    <Case items={shared.items} locked={true} bind:selected onblocked={blocked} />
+    <Case items={shared.items} locked={true} difficulty={shared.difficulty} bind:selected onblocked={blocked} />
     <p class="msg" role="status">{notice}</p>
    </div><div class="side">
     <div class="row" style="margin-top:14px">
@@ -146,11 +146,20 @@
    <div class="layout"><div class="stage">
     <div class="status">
       <h2>{monthName(now)}</h2>
-      <p>{used} of {COLS * ROWS} slots filled.</p>
+      <p>{used} of {dims(app.difficulty).cols * dims(app.difficulty).rows} slots filled · {DIFFICULTIES[app.difficulty]?.label} case</p>
     </div>
     <Case bind:selected onblocked={blocked} />
     <p class="msg" role="status">{notice}</p>
    </div><div class="side">
+    <div class="row" role="group" aria-label="Difficulty">
+      {#each Object.entries(DIFFICULTIES) as [key, d]}
+        <button aria-pressed={app.difficulty === key} class={app.difficulty === key ? 'primary' : ''}
+          onclick={() => { const removed = setDifficulty(key); selected = null;
+            notice = removed.length ? `Switched to ${d.label}. Taken out (no room): ${removed.join(', ')}.` : `Switched to ${d.label} — ${d.cols}×${d.rows}, ${d.cols * d.rows} slots.`; }}>
+          {d.label} {d.cols}×{d.rows}
+        </button>
+      {/each}
+    </div>
     <ItemPanel {selected} onblocked={blocked} />
     <div class="row" style="margin-top:14px">
       {#if app.items.length}

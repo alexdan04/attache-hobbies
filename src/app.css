@@ -34,9 +34,9 @@ nav{display:flex;gap:6px}
 .case{position:relative;margin:34px 0 0;padding:14px;background:var(--shell);border-radius:16px;
   box-shadow:0 0 0 2px #0f0f11 inset,0 0 0 5px #3a393e inset,0 18px 30px rgba(0,0,0,.45)}
 .handle{position:absolute;left:50%;top:-22px;width:150px;height:24px;transform:translateX(-50%);border:8px solid #17171a;border-bottom:0;border-radius:16px 16px 0 0}
-.grid{position:relative;aspect-ratio:8/5;background:var(--foam);border-radius:6px;
+.grid{position:relative;aspect-ratio:var(--cols,8)/var(--rows,5);background:var(--foam);border-radius:6px;
   background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-line) 1px,transparent 1px);
-  background-size:12.5% 20%;box-shadow:0 4px 14px #000 inset}
+  background-size:calc(100%/var(--cols,8)) calc(100%/var(--rows,5));box-shadow:0 4px 14px #000 inset}
 .latches{display:flex;justify-content:space-between;padding:0 14%;margin-top:-6px;position:relative}
 .latch{width:52px;height:24px;background:var(--brass);border-radius:3px 3px 7px 7px;box-shadow:0 -5px 0 rgba(0,0,0,.3) inset;transform:translateY(5px);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
 .locked .latch{transform:translateY(-5px)}

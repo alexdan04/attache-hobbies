@@ -30,8 +30,8 @@ algorithmic next thing. Just a shelf, chosen on purpose.
 
 1. **Pack.** Search albums, books, games, films and TV — cover art comes with
    them. Sizes are the constraint: a game takes 2×3 slots, a film, album or TV
-   season 2×2, a book 1×2. Forty slots in the case, no more. Drag to arrange,
-   rotate to fit.
+   season 2×2, a book 1×2. Three briefcases: Easy 10×6, Normal 8×5, Hard 6×4.
+   Drag to arrange, rotate to fit.
 2. **Commit in public.** Export the poster and share it. The challenge is
    honour-based: your friends saw your month, so the month is what you live with.
 3. **Live with it.** One case, one month. When you can't decide, the shelf
@@ -48,6 +48,8 @@ algorithmic next thing. Just a shelf, chosen on purpose.
 - 🖼️ **Whole covers, never cropped**, framed on a blurred backdrop of themselves
 - ✋ **Manual covers** when search can't find one: upload, paste a link,
   Ctrl+V a copied image, or jump to a Google Images search
+- 🎚️ **Three difficulties** — Easy, Normal and Hard briefcases; the poster
+  and share link carry which challenge you took
 - 🔗 **Shareable links** — the case travels inside the URL, no database
 - 📸 **PNG poster export** with the case embedded in the image; import by
   dropping the picture back onto the page
