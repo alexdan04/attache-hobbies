@@ -1,6 +1,6 @@
 # 🧳 Attache Shelf
 
-![Attache Shelf — One month. One case.](og-image.png)
+![Attache Shelf — One month. One case.](https://alexdan04.github.io/attache-hobbies/og-image.png)
 
 **One month. One case.**
 
