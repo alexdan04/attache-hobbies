@@ -5,6 +5,7 @@
   import Case from './components/Case.svelte';
   import ItemPanel from './components/ItemPanel.svelte';
   import AddMenu from './components/AddMenu.svelte';
+  import MoodPacks from './components/MoodPacks.svelte';
   import { renderCasePng, shareOrDownload } from './lib/exportPng.js';
   import { shareLink, decodeCase, caseFromPng } from './lib/share.js';
 
@@ -16,7 +17,7 @@
   let importDialog, fileInput;
   let theme = $state(localStorage.getItem('attacheTheme') ?? 'dark');
   $effect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('attacheTheme', theme); });
-  let addOpen = $state(false);
+  let addOpen = $state(false), packsOpen = $state(false);
   let welcome = $state(!location.hash.startsWith('#shared=') && location.hash !== '#about');
   let about = $state(location.hash === '#about');
 
@@ -182,9 +183,11 @@
       <p class="hint">Share the poster or a link, or drop an exported PNG anywhere on the page to restore its case.</p>
     </div>
     <button class="primary" style="margin-top:14px;width:100%;padding:14px" onclick={() => (addOpen = true)}>+ Add to your case</button>
+    <button style="margin-top:8px;width:100%;padding:12px" onclick={() => (packsOpen = true)}>🎒 Mood packs</button>
    </div></div>
   {/if}
 </main>
+<MoodPacks bind:open={packsOpen} onnotice={m => (notice = m)} />
 <AddMenu bind:open={addOpen} bind:selected onnotice={m => (notice = m)} />
 
 <footer>Inspired by <a href="https://youtu.be/8rVXuDUqt4c">Cary The Snail</a>'s shelf experiment. Saved in this browser only. Covers from <a href="https://coverartarchive.org">Cover Art Archive</a>, <a href="https://music.apple.com">Apple Music</a>, <a href="https://openlibrary.org">Open Library</a>, <a href="https://www.stremio.com">Cinemeta</a>, <a href="https://www.tvmaze.com">TVmaze</a>, <a href="https://www.wikidata.org">Wikidata</a>/Steam and <a href="https://www.freetogame.com">FreeToGame</a>.</footer>

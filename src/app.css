@@ -260,3 +260,12 @@ header h1 .tagline{-webkit-text-fill-color:var(--bone-dim)}
 .poster.in-case{opacity:.55;cursor:default}
 .poster.in-case img{filter:grayscale(.6)}
 .in-case-badge{position:absolute;top:12px;left:12px;z-index:2;background:var(--brass);color:var(--on-accent);font-weight:700;font-size:.78rem;padding:3px 9px;border-radius:999px;box-shadow:0 4px 14px #0008}
+
+/* Mood packs */
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
+.pack-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px;border-radius:14px;animation:poster-in .4s ease both}
+.pack-emoji{font-size:2rem}
+.pack-name{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.35rem;font-weight:700}
+.pack-diff{color:var(--brass);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.pack-story{color:var(--bone-dim)}
+.pack-items{font-size:.82rem;color:var(--bone-dim);opacity:.75;line-height:1.45}
