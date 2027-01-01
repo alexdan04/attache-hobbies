@@ -4,7 +4,7 @@
   import { app, remove, rotate } from '../lib/state.svelte.js';
   import Tile from './Tile.svelte';
 
-  let { selected = $bindable(), onblocked, items = null, locked = null, difficulty = null } = $props();
+  let { selected = $bindable(), onblocked, items = null, locked = null, difficulty = null, skin = 'noir' } = $props();
   const diff = $derived(difficulty ?? app.difficulty ?? 'normal');
   const { cols, rows } = $derived(dims(diff));
   const shown = $derived(items ?? app.items);
@@ -67,7 +67,7 @@
 </script>
 
 <div class={{ locked: isLocked }} style="--cols:{cols};--rows:{rows}">
-  <div class="case">
+  <div class="case skin-{skin}">
     <div class="handle" aria-hidden="true"></div>
     <div class="grid" bind:this={grid} aria-label="Attaché case, {cols} by {rows} slots" onclick={e => { if (e.target === e.currentTarget) selected = null; }}>
       {#if shown.length === 0 && !isLocked}

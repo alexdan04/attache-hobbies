@@ -16,6 +16,8 @@
   let pendingImport = $state(null); // payload waiting on replace confirmation
   let importDialog, fileInput;
   let theme = $state(localStorage.getItem('attacheTheme') ?? 'dark');
+  let skin = $state(localStorage.getItem('attacheSkin') ?? 'noir');
+  $effect(() => { localStorage.setItem('attacheSkin', skin); });
   $effect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('attacheTheme', theme); });
   let addOpen = $state(false), packsOpen = $state(false);
   let welcome = $state(!location.hash.startsWith('#shared=') && location.hash !== '#about');
@@ -74,7 +76,7 @@
     exporting = true; notice = '';
     try {
       const label = monthName(now);
-      const blob = await renderCasePng({ items: app.items, monthLabel: label, theme, difficulty: app.difficulty, format });
+      const blob = await renderCasePng({ items: app.items, monthLabel: label, theme, difficulty: app.difficulty, format, skin });
       const filename = `attache-${label.toLowerCase().replace(/\s+/g, '-')}${format === 'story' ? '-story' : ''}.png`;
       await shareOrDownload(blob, filename, `My attaché for ${label}`);
     } catch {
@@ -157,7 +159,7 @@
       <h2>{monthName(now)}</h2>
       <p>{used} of {dims(app.difficulty).cols * dims(app.difficulty).rows} slots filled · {DIFFICULTIES[app.difficulty]?.label} case</p>
     </div>
-    <Case bind:selected onblocked={blocked} />
+    <Case bind:selected onblocked={blocked} {skin} />
     <p class="msg" role="status">{notice}</p>
    </div><div class="side">
     <div class="row" role="group" aria-label="Difficulty">
@@ -167,6 +169,11 @@
             notice = removed.length ? `Switched to ${d.label}. Taken out (no room): ${removed.join(', ')}.` : `Switched to ${d.label} — ${d.cols}×${d.rows}, ${d.cols * d.rows} slots.`; }}>
           {d.label} {d.cols}×{d.rows}
         </button>
+      {/each}
+    </div>
+    <div class="row" role="group" aria-label="Case skin" style="margin-top:8px">
+      {#each [['noir','Noir'],['leather','🧳 Leather'],['steel','🔩 Steel'],['sticker','🏷️ Stickers']] as [key, label]}
+        <button aria-pressed={skin === key} class={skin === key ? 'primary' : ''} onclick={() => (skin = key)}>{label}</button>
       {/each}
     </div>
     <ItemPanel {selected} onblocked={blocked} />

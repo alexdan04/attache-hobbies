@@ -188,8 +188,10 @@ async function embedCaseData(blob, payload) {
   }
 }
 
-export async function renderCasePng({ items, monthLabel, theme = 'dark', difficulty = 'normal', format = 'poster' }) {
-  P = PALETTES[theme] ?? PALETTES.dark;
+export async function renderCasePng({ items, monthLabel, theme = 'dark', difficulty = 'normal', format = 'poster', skin = 'noir' }) {
+  P = { ...(PALETTES[theme] ?? PALETTES.dark) };
+  const SKIN_SHELLS = { leather: ['#4a2f1b', '#2e1d10'], steel: ['#3a3d42', '#1d1f23'], sticker: ['#17181c', '#0d0f11'] };
+  if (SKIN_SHELLS[skin]) [P.shell, P.foam] = SKIN_SHELLS[skin];
   const { cols, rows } = dims(difficulty);
   const story = format === 'story';
   W = story ? 1080 : 1600;
