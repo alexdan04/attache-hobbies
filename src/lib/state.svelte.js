@@ -6,16 +6,8 @@ import { migrate } from './migrate.js';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 function fresh() {
-  const item = (title, type, colour, x) => ({ id: uid(), title, type, colour, x, y: 0, progress: 0 });
-  return {
-    version: 2,
-    items: [
-      item('Depeche Mode: Violator', 'album', '#a8323a', 0),
-      item('The Hobbit', 'book', '#3f7a45', 2),
-      item('Oblivion Remastered', 'game', '#b8621b', 3)
-    ],
-    lock: null, checkins: {}, brokenLock: null
-  };
+  // A brand-new visitor opens an empty case: the first pack is theirs.
+  return { version: 3, items: [], lock: null, checkins: {}, brokenLock: null };
 }
 
 function load() {
