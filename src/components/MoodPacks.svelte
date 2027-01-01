@@ -19,7 +19,9 @@
       let cover = null, coverAlt = null;
       try {
         const results = await suggest(TYPES[type].search, title, new AbortController().signal);
-        const hit = results.find(r => norm(r.title) === norm(title)) ?? results[0];
+        const hit = results.find(r => norm(r.title) === norm(title) && r.cover)
+          ?? results.find(r => norm(r.title).startsWith(norm(title)) && r.cover)
+          ?? results.find(r => r.cover) ?? results[0];
         cover = hit?.cover ?? null; coverAlt = hit?.coverAlt ?? null;
       } catch { /* colour tile it is */ }
       const item = { id: `pack-${index}`, type, title, colour: COLOURS[index % COLOURS.length][1], cover, coverAlt, rot: false };
