@@ -1,6 +1,9 @@
 # Attache Shelf
 
 Pack a month of albums, books, games, films and TV into an 8×5 case, then lock it.
+Sizes are the constraint: album 2×2, book 1×2, film 2×2, TV season 2×2, game 2×3.
+Export PNG turns the case into a shareable poster ("Here is my attaché for
+<month>"), with the case data embedded in the picture as a backup.
 
 Title search with cover art works for every type, using only free services that need
 no API key (so nothing secret ships in the frontend): MusicBrainz/Cover Art Archive
