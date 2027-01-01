@@ -64,6 +64,15 @@ export function finishCase() {
   app.brokenLock = null;
 }
 
+// 24-hour grace: mistakes made right after locking can be fixed cleanly.
+// After that, unlocking is break-glass and gets marked.
+export const GRACE_MS = 24 * 60 * 60 * 1000;
+export function graceUnlock() {
+  if (!app.lock || Date.now() - app.lock.at > GRACE_MS) return false;
+  app.lock = null;
+  return true;
+}
+
 // Break-glass: unlocking is allowed, but the record does not lie about it.
 // The break is remembered for the rest of the month, through relocking,
 // and onto the poster and share link.

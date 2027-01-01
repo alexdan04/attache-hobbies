@@ -1,7 +1,7 @@
 <script>
   import { COLS, ROWS, KEY, monthName } from './lib/config.js';
   import { size } from './lib/case.js';
-  import { app, save, reload, lockCase, importCase, breakLock } from './lib/state.svelte.js';
+  import { app, save, reload, lockCase, importCase, breakLock, graceUnlock, GRACE_MS } from './lib/state.svelte.js';
   import Case from './components/Case.svelte';
   import ItemPanel from './components/ItemPanel.svelte';
   import PackForm from './components/PackForm.svelte';
@@ -219,6 +219,12 @@
         onchange={e => { importPngFile(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }}>
       <p class="hint">Share the poster or a link, or drop an exported PNG anywhere on the page to restore its case.</p>
     </div>
+    {#if app.lock && now - app.lock.at < GRACE_MS}
+      <div class="panel" style="margin-top:14px">
+        <p class="hint">Grace period: you can still unlock cleanly for {Math.max(1, Math.ceil((app.lock.at + GRACE_MS - now) / 3600000))}h — fix any mistakes, no mark. After that, unlocking breaks the lock.</p>
+        <button onclick={() => { if (graceUnlock()) { ceremony = false; notice = 'Unlocked inside the grace period. Fix it and lock again.'; } }}>Unlock (grace period)</button>
+      </div>
+    {/if}
     {#if app.lock}
       <div class="row" style="margin-top:14px">
         <button class="primary" onclick={pickTonight}>🎲 What tonight?</button>
