@@ -164,7 +164,9 @@
    </div><div class="side">
     <div class="setting-row">
       <span class="group-label">Difficulty</span>
-      <div class="segmented" role="group" aria-label="Difficulty">
+      <div class="segmented" role="group" aria-label="Difficulty"
+        style="--thumb-x:{['easy','normal','hard'].indexOf(app.difficulty) * 100}%">
+        <span class="segmented-thumb"></span>
         {#each Object.entries(DIFFICULTIES) as [key, d]}
           <button aria-pressed={app.difficulty === key} class={app.difficulty === key ? 'primary' : ''}
             onclick={() => { const removed = setDifficulty(key); selected = null;
