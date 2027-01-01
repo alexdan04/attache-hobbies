@@ -36,7 +36,9 @@ async function musicBrainz(text, signal) {
   nextMusicSlot = Date.now() + 1100;
   const url = `https://musicbrainz.org/ws/2/release-group?fmt=json&limit=50${parts ? '' : '&dismax=true'}&query=${encodeURIComponent(query)}`;
   // it can be slow or busy, so give up after 4 seconds and rely on iTunes
-  const data = await getJson(url, AbortSignal.any([signal, AbortSignal.timeout(4000)]));
+  const timeout = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(4000) : null;
+  const combined = timeout && typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : signal;
+  const data = await getJson(url, combined);
   return (data['release-groups'] ?? []).map(r => ({
     id: r.id,
     title: [r['artist-credit']?.map(a => a.name).join(', '), r.title].filter(Boolean).join(': '),
@@ -57,9 +59,29 @@ const fromApple = data => (data.results ?? []).filter(r => r.collectionName).map
     cover: r.artworkUrl100?.replace('100x100bb', '300x300bb') ?? null
 }));
 
+// iTunes via JSONP: some mobile networks/browsers block the fetch; a script
+// tag to the same API still gets through.
+function itunesJsonp(term, signal) {
+  return new Promise((resolve, reject) => {
+    const name = 'attacheItunes' + Math.random().toString(36).slice(2);
+    const script = document.createElement('script');
+    const cleanup = () => { delete window[name]; script.remove(); };
+    window[name] = data => { cleanup(); resolve(fromApple(data)); };
+    script.onerror = () => { cleanup(); reject(new Error('iTunes JSONP failed')); };
+    signal.addEventListener('abort', () => { cleanup(); reject(signal.reason); }, { once: true });
+    script.src = `https://itunes.apple.com/search?media=music&entity=album&limit=100&term=${term}&callback=${name}`;
+    document.head.append(script);
+  });
+}
+
 async function itunes(text, signal) {
   const term = encodeURIComponent(words(text).join(' '));
-  return fromApple(await getJson(`https://itunes.apple.com/search?media=music&entity=album&limit=100&term=${term}`, signal));
+  try {
+    return fromApple(await getJson(`https://itunes.apple.com/search?media=music&entity=album&limit=100&term=${term}`, signal));
+  } catch (e) {
+    if (signal.aborted) throw e;
+    return itunesJsonp(term, signal);
+  }
 }
 
 // Every album by one artist. The album search alone can leave some out.
@@ -110,7 +132,14 @@ async function music(text, signal) {
     complete = false;
   }
 
-  const results = rank(found, parts?.artist ?? text);
+  let results = rank(found, parts?.artist ?? text);
+  if (!results.length && !complete) {
+    // Mobile networks drop requests; one patient retry before giving up.
+    await wait(1200, signal);
+    const retry = await Promise.allSettled([itunes(text, signal)]);
+    results = rank(retry.flatMap(a => a.value ?? []), parts?.artist ?? text);
+    if (retry[0].status === 'fulfilled') complete = true;
+  }
   // "nothing found" is only trustworthy if every service answered
   if (!results.length && !complete) throw new Error('Search incomplete');
   return Object.assign(results, { complete });
