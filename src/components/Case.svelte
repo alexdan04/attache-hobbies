@@ -67,11 +67,11 @@
 <div class={{ locked: isLocked, celebrate, breaking }}>
   <div class="case">
     <div class="handle" aria-hidden="true"></div>
-    <div class="grid" bind:this={grid} aria-label="Attaché case, {COLS} by {ROWS} slots">
+    <div class="grid" bind:this={grid} aria-label="Attaché case, {COLS} by {ROWS} slots" onclick={e => { if (e.target === e.currentTarget) selected = null; }}>
       {#each shown as item (item.id)}
         <Tile {item} selected={item.id === selected} data-id={item.id}
           onpointerdown={e => pointerdown(e, item)}
-          onclick={() => (selected = item.id)}
+          onclick={e => { e.stopPropagation(); selected = selected === item.id ? null : item.id; }}
           onkeydown={e => keydown(e, item)} />
       {/each}
       {#if drag}
