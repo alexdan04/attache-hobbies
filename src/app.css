@@ -152,7 +152,7 @@ a.buttonlike:hover{border-color:var(--bone)}
 }
 
 /* ---------- welcome + about ---------- */
-.welcome{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(10,24,20,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.welcome{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(8,20,16,.55);backdrop-filter:blur(30px) saturate(1.2);-webkit-backdrop-filter:blur(30px) saturate(1.2)}
 .welcome-card{max-width:520px;background:var(--baize-deep);border:1px solid var(--brass);border-radius:14px;padding:34px 36px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:case-thud .45s ease-out}
 .welcome-kicker{color:var(--brass);font-weight:700;letter-spacing:.04em;margin:0 0 8px}
 .welcome-card h2{font-size:2.1rem;margin:0 0 12px}
